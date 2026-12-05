@@ -104,8 +104,10 @@ export async function loadUserSaas (q) {
   const Entity = useEntityStore()
 
   // startSession() (its only callers: the login form and the SSO callback)
-  // has just loaded /me/: asking again only cost a request
-  if (!User.data?.id) await User.me()
+  // has just loaded /me/: asking again only cost a request. A page reload
+  // restores User.data from localStorage (old ui_config: menu side, mini
+  // sidebar...), so it asks /me/ again
+  if (!User.meFresh || !User.data?.id) await User.me()
 
   if (!User.data?.id) return
 

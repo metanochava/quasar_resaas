@@ -75,6 +75,9 @@ export const useUserStore = createBaseStore(
   {
   state: () => ({
     data: null,
+    // true once /me/ answered in this page load; false when data came from
+    // localStorage (loadFromStorage), whose ui_config may be out of date
+    meFresh: false,
     ResaasContext: null,
     Language: {},
     EntityTypes: [],
@@ -598,6 +601,7 @@ export const useUserStore = createBaseStore(
       const rsp = await shared('me', () => HTTPAuth.get(url({type: "u", url: "me/", params: {}}) ))
 
       this.data = rsp.data
+      this.meFresh = true
       const Language = useLanguageStore()
       setStorage('l', 'user', JSON.stringify(rsp.data),  365)
       if (rsp.data.language) Language.change(rsp.data.language)
@@ -714,6 +718,7 @@ export const useUserStore = createBaseStore(
       this.Group   = JSONSafeParse(getStorage('l', 'userGroup'))
       this.Groups   = JSONSafeParse(getStorage('l', 'userGroups'))
       this.data   = JSONSafeParse(getStorage('l', 'user'))
+      this.meFresh = false
       // the access token is never stored (services/sessionToken.js): one left
       // by an older version is dropped; the next request mints a new one
       this.access   = null
