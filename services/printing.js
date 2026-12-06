@@ -40,8 +40,12 @@ export function paperFor (document, { paper = null } = {}) {
   return candidates.find(code => code && document.formats.includes(code)) || document.formats[0]
 }
 
-export function pdfUrl (code, objectId, paper) {
-  return url({ type: 'u', url: `printing/${code}/${objectId}/pdf/`, params: paper ? { paper } : {} })
+// `orientation`: 'portrait' | 'landscape' (the user's choice); none = the document's default
+export function pdfUrl (code, objectId, paper, orientation = null) {
+  const params = {}
+  if (paper) params.paper = paper
+  if (orientation) params.orientation = orientation
+  return url({ type: 'u', url: `printing/${code}/${objectId}/pdf/`, params })
 }
 
 // the PDF in a hidden frame, then the browser's print dialog
@@ -64,24 +68,24 @@ function printBlob (blob) {
 
 // The PDF of `code` for `objectId` on `paper` (else the chosen one), for the
 // print dialog's preview: { blob, paper, document }.
-export async function documentPdf (code, objectId, { paper = null } = {}) {
+export async function documentPdf (code, objectId, { paper = null, orientation = null } = {}) {
   const { documents } = await loadPrinting()
   const document_ = documents.find(row => row.code === code)
   if (!document_) throw new Error(`printing: ${code} is not available`)
   const chosen = paperFor(document_, { paper })
-  const response = await HTTPAuthBlob.get(pdfUrl(code, objectId, chosen))
+  const response = await HTTPAuthBlob.get(pdfUrl(code, objectId, chosen, orientation))
   const blob = response.data instanceof Blob ? response.data : new Blob([response.data], { type: 'application/pdf' })
   return { blob, paper: chosen, document: document_ }
 }
 
 // Prints `code` for `objectId`; returns the paper used. Throws when the
 // document cannot be printed here (no permission, unknown) or the request fails.
-export async function printDocument (code, objectId, { paper = null } = {}) {
+export async function printDocument (code, objectId, { paper = null, orientation = null } = {}) {
   const { documents } = await loadPrinting()
   const document_ = documents.find(row => row.code === code)
   if (!document_) throw new Error(`printing: ${code} is not available`)
   const chosen = paperFor(document_, { paper })
-  const response = await HTTPAuthBlob.get(pdfUrl(code, objectId, chosen))
+  const response = await HTTPAuthBlob.get(pdfUrl(code, objectId, chosen, orientation))
   printBlob(response.data instanceof Blob ? response.data : new Blob([response.data], { type: 'application/pdf' }))
   return chosen
 }

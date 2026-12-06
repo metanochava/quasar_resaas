@@ -11,6 +11,18 @@
       data-test="print-dialog"
       @close="open = false"
     >
+      <!-- DOWNLOAD at the top, as in the prescription's PDF dialog (PdfRender) -->
+      <template #bar-actions>
+        <s-btn
+          dense flat round icon="download"
+          :disable="!paper || loading || unavailable"
+          data-test="print-download"
+          @click="download"
+        >
+          <s-tooltip>{{ tdc('Save the PDF') }}</s-tooltip>
+        </s-btn>
+      </template>
+
       <div v-if="unavailable" class="q-pa-lg text-center text-grey-7" data-test="print-dialog-unavailable">
         <q-icon name="block" size="36px" />
         <div class="q-mt-sm">{{ tdc('This document cannot be printed here.') }}</div>
@@ -38,6 +50,15 @@
               data-test="print-paper"
             />
           </div>
+          <div v-if="!isThermal" class="col-12 col-sm-3">
+            <s-select
+              v-model="orientation"
+              :options="orientationOptions"
+              emit-value map-options dense
+              :label="tdc('Orientation')"
+              data-test="print-orientation"
+            />
+          </div>
           <div class="col-12 col-sm-3">
             <s-checkbox v-model="remember" :label="tdc('Remember on this device')" data-test="print-remember" />
           </div>
@@ -56,9 +77,6 @@
       <template #footer>
         <s-btn flat :label="tdc('Close')" data-test="print-close" @click="open = false">
           <s-tooltip>{{ tdc('Close without printing') }}</s-tooltip>
-        </s-btn>
-        <s-btn flat icon="download" :label="tdc('Download')" :disable="!previewUrl" data-test="print-download" @click="download">
-          <s-tooltip>{{ tdc('Save the PDF') }}</s-tooltip>
         </s-btn>
         <s-btn unelevated color="primary" icon="print" :label="tdc('Print')" :disable="!previewUrl" data-test="print-confirm" @click="print">
           <s-tooltip>{{ tdc('Print with this printer and paper') }}</s-tooltip>
@@ -93,6 +111,13 @@ const formats = ref([])
 const unavailable = ref(false)
 const printerId = ref(null)
 const paper = ref(null)
+// the sheet's orientation: the user's choice (the document's own default at the start); rolls have none
+const orientation = ref('portrait')
+const orientationOptions = [
+  { value: 'portrait', label: tdc('Portrait') },
+  { value: 'landscape', label: tdc('Landscape') }
+]
+const isThermal = computed(() => String(paper.value || '').startsWith('thermal'))
 const remember = ref(false)
 const loading = ref(false)
 const failed = ref(false)
@@ -128,7 +153,10 @@ async function preview () {
   failed.value = false
   clearPreview()
   try {
-    const result = await documentPdf(props.document, props.objectId, { paper: paper.value })
+    const result = await documentPdf(props.document, props.objectId, {
+      paper: paper.value,
+      orientation: isThermal.value ? null : orientation.value
+    })
     blob = result.blob
     previewUrl.value = URL.createObjectURL(blob)
   } catch {
@@ -155,6 +183,7 @@ async function start () {
   const device = deviceChoice(props.document)
   printerId.value = device?.printer || document_.value.printer?.id || null
   paper.value = paperFor(document_.value)
+  orientation.value = document_.value.landscape ? 'landscape' : 'portrait'
   remember.value = Boolean(device)
   await preview()
 }
@@ -175,17 +204,35 @@ function print () {
   emit('printed', { document: props.document, paper: paper.value })
 }
 
-function download () {
-  if (!previewUrl.value) return
+// the PDF of the chosen sheet and orientation: the preview's file when it is
+// already there, else generated now (the button is enabled as soon as a paper is chosen)
+async function download () {
   keepChoice()
+  let href = previewUrl.value
+  let generated = false
+  if (!href) {
+    try {
+      const result = await documentPdf(props.document, props.objectId, {
+        paper: paper.value,
+        orientation: isThermal.value ? null : orientation.value
+      })
+      href = URL.createObjectURL(result.blob)
+      generated = true
+    } catch {
+      failed.value = true
+      return
+    }
+  }
   const link = document.createElement('a')
-  link.href = previewUrl.value
+  link.href = href
   link.download = `${props.document}-${props.objectId}.pdf`
   link.click()
+  if (generated) setTimeout(() => URL.revokeObjectURL(href), 1000)
 }
 
 watch(() => props.modelValue, isOpen => { if (isOpen) start(); else clearPreview() }, { immediate: true })
 watch(paper, (now, before) => { if (props.modelValue && before && now !== before) preview() })
+watch(orientation, (now, before) => { if (props.modelValue && before && now !== before) preview() })
 onBeforeUnmount(clearPreview)
 
 defineExpose({ print, preview })
