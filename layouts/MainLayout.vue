@@ -45,7 +45,7 @@
         :class="{ 'menu-ltr_': !menuRtl, 'menu-rtl_': menuRtl }"
       >
         <!-- Menu Esquerdo -->
-        <s-btn dense flat round icon="menu" @click="User.toggleLeftTop()" />
+        <s-btn dense flat round icon="menu" @click="menuRtl? User.toggleRightTop() :  User.toggleLeftTop()" />
 
         <!-- Marca (logo + name): also the way back to the home page -->
         <HeaderBrand :to="{ name: 'dashboard' }" />
@@ -73,7 +73,7 @@
         <HeaderUser />
 
         <!-- Menu Direito -->
-        <s-btn dense flat round icon="menu" @click="User.toggleRightTop()" />
+        <s-btn dense flat round icon="menu" @click="menuRtl? User.toggleLeftTop() : User.toggleRightTop()"  />
       </q-toolbar>
       <!-- the horizontal menu: not on a phone-sized screen (xs, < 600px),
            where the ☰ button opens the same menu (LeftMenu: menus, group
