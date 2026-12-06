@@ -37,7 +37,7 @@ beforeEach(() => {
 
 describe('HomeDashboards - dashboards of the EntityType module', () => {
   it('renders the single module dashboard without tabs (previous behaviour)', async () => {
-    const w = setup([{ name: 'saude', module: 'saude', label: 'Clinic', order: 10 }])
+    const w = setup([{ name: 'saude', module: 'health', label: 'Clinic', order: 10 }])
     await flushPromises()
 
     expect(w.find('[data-test="home-dashboard-tabs"]').exists()).toBe(false)
@@ -46,8 +46,8 @@ describe('HomeDashboards - dashboards of the EntityType module', () => {
 
   it('shows every authorized dashboard of the module as tabs, the first by order selected', async () => {
     const w = setup([
-      { name: 'saude', module: 'saude', label: 'Clinic', order: 10 },
-      { name: 'saude_reception', module: 'saude', label: 'Reception', order: 1 },
+      { name: 'saude', module: 'health', label: 'Clinic', order: 10 },
+      { name: 'saude_reception', module: 'health', label: 'Reception', order: 1 },
       { name: 'hr', module: 'hr', label: 'HR', order: 5 }
     ])
     await flushPromises()
@@ -59,7 +59,7 @@ describe('HomeDashboards - dashboards of the EntityType module', () => {
 
   it('an Entity saved from the old userEntitys payload (entityType only) still gets its dashboard', async () => {
     const w = setup(
-      [{ name: 'saude_doctor', module: 'saude', label: 'My Patients', order: 3 }, { name: 'hr', module: 'hr', label: 'HR', order: 5 }],
+      [{ name: 'saude_doctor', module: 'health', label: 'My Patients', order: 3 }, { name: 'hr', module: 'hr', label: 'HR', order: 5 }],
       { id: 'amal', entityType: { id: 't1', value: 't1', label: 'Saude' }, dashboard: { id: 'Auto', value: 'Auto', label: 'Auto' } }
     )
     await flushPromises()

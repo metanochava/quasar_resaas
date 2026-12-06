@@ -27,6 +27,17 @@ const TipoEntidade = useEntityTypeStore()
 const Entidade = useEntityStore()
 const Dashboard = useDashboardStore()
 
+// EntityType names still in the old language map to the module (App) they now
+// belong to - the same renames as admin_profile_service.APP_RENAMES in the
+// backend, so 'Saude' finds the dashboards of the 'health' module
+const MODULE_BY_ENTITY_TYPE = {
+  saude: 'health',
+  farmacia: 'pharmacy',
+  academica: 'academic',
+  laboratorio: 'laboratory',
+  pedagogica: 'pedagogy',
+}
+
 const entityTypeName = computed(() => {
   // userEntitys (the list the Entity is picked from) sends entity_type;
   // before it did it only sent the old key entityType, and an Entity saved
@@ -35,7 +46,9 @@ const entityTypeName = computed(() => {
   const fromEntity = type?.label || type?.name
   const fromCrudRow = TipoEntidade.row?.name
 
-  return (fromEntity || fromCrudRow || '').toLowerCase() || null
+  const name = (fromEntity || fromCrudRow || '').toLowerCase()
+  if (!name) return null
+  return MODULE_BY_ENTITY_TYPE[name] || name
 })
 
 // Not every EntityType has its own <app>/dashboard.py (e.g. the
