@@ -7,7 +7,8 @@
     <s-modal-card
       :title="document_ ? `${tdc('Print')} ${tdc(document_.label)}` : tdc('Print')"
       icon="print"
-      width="900px"
+      width="1200px"
+      style="max-width: 96vw"
       data-test="print-dialog"
       @close="open = false"
     >
@@ -31,7 +32,7 @@
       <!-- the choices on top, the preview below at full width -->
       <div v-else class="column q-gutter-y-sm">
         <div class="row q-col-gutter-sm items-center">
-          <div class="col-12 col-sm-5">
+          <div class="col-12 col-sm-4 self-center">
             <s-select
               v-model="printerId"
               :options="printerOptions"
@@ -41,7 +42,7 @@
               @update:model-value="onPrinter"
             />
           </div>
-          <div class="col-12 col-sm-4">
+          <div class="col-12 col-sm-3 self-center">
             <s-select
               v-model="paper"
               :options="paperOptions"
@@ -50,7 +51,7 @@
               data-test="print-paper"
             />
           </div>
-          <div v-if="!isThermal" class="col-12 col-sm-3">
+          <div v-if="!isThermal" class="col-12 col-sm-2 self-center">
             <s-select
               v-model="orientation"
               :options="orientationOptions"
@@ -59,7 +60,7 @@
               data-test="print-orientation"
             />
           </div>
-          <div class="col-12 col-sm-3">
+          <div class="col-12 col-sm-3 self-center">
             <s-checkbox v-model="remember" :label="tdc('Remember on this device')" data-test="print-remember" />
           </div>
         </div>

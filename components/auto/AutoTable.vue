@@ -132,6 +132,8 @@ const props = defineProps({
 
   schema: { type: Object, default: () => ({}) },
   config: { type: Object, default: () => ({}) },
+  // optional per-row rule for the Edit action (e.g. only the author, within a window): row => boolean
+  rowEditable: { type: Function, default: null },
 
   ignoreFields: { type: Array, default: () =>  ['id', 'created_at','updated_at', 'created_by', 'updated_by'] } 
 })
@@ -1055,7 +1057,8 @@ function filteredItems(row, field) {
                 <q-item
                   v-if="
                     can(permissions.change) &&
-                    !isDeleted(slotRow.row)
+                    !isDeleted(slotRow.row) &&
+                    (!rowEditable || rowEditable(slotRow.row))
                   "
                   :to="{
                     name:props.config.routes.change,
@@ -1361,7 +1364,8 @@ function filteredItems(row, field) {
                 <q-item
                   v-if="
                     can(permissions.change) &&
-                    !isDeleted(slotRow.row)
+                    !isDeleted(slotRow.row) &&
+                    (!rowEditable || rowEditable(slotRow.row))
                   "
                   :to="{
                     name:props.config.routes.change,
@@ -1861,7 +1865,8 @@ function filteredItems(row, field) {
         <template
           v-else-if="
             props.col.name !== '__actions' &&
-            isEditable(props.col.name)
+            isEditable(props.col.name) &&
+            (!rowEditable || rowEditable(props.row))
           "
         >
 

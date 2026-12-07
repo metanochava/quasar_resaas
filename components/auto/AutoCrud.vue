@@ -18,6 +18,7 @@
     :loading="loading"
     :ignoreFields="ignoreFields"
     :config="config"
+    :row-editable="rowEditable"
     @request="onRequest"
     @create="openCreate"
     @pdf="openPdf"
@@ -92,6 +93,12 @@ const props = defineProps({
   extraActions: {
     type: Array,
     default: () => []
+  },
+
+  // optional per-row rule for the Edit action (e.g. only the author, within a window): row => boolean
+  rowEditable: {
+    type: Function,
+    default: null
   }
 })
 
