@@ -5,7 +5,7 @@ import { createBaseStore } from '../base/base_store'
 export const useEntityMobileTabStore = createBaseStore(
   'entityMobileTab',
   {
-    app: 'django_resaas',
+    app: 'menu',
     model: 'EntityMobileTab'
   }
 )

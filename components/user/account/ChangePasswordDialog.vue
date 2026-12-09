@@ -4,7 +4,8 @@ import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useUserStore } from '../../../stores/UserStore'
 import { tdc } from '../../../services/translation'
 import { AlertSuccess } from '../../../boot/alerts'
-import { passwordStrength } from '../../../utils/passwordStrength'
+import { passwordStrength, passwordRulesMet } from '../../../utils/passwordStrength'
+import PasswordStrengthMeter from '../../PasswordStrengthMeter.vue'
 
 // Change the account's own password (the existing endpoint,
 // UserStore.change_password_email). The fields live only in this dialog's
@@ -94,20 +95,11 @@ async function submit() {
             :label="tdc('New password')"
             dense
             outlined
+            :rules="[v => passwordRulesMet(v) || tdc('The password is not strong enough')]"
             data-test="next-password"
           />
 
-          <div v-if="next" class="q-mt-sm" data-test="strength">
-            <q-linear-progress
-              :value="strength.percent / 100"
-              :color="barColor"
-              rounded
-              size="6px"
-              :aria-label="tdc('Password strength')"
-            />
-            <div class="text-caption q-mt-xs" data-test="strength-level">
-              {{ tdc('Password strength') }}: {{ tdc(strength.level) }}
-            </div>
+          <PasswordStrengthMeter :password="next" />
           </div>
         </div>
 

@@ -27,12 +27,15 @@
             clearable
             type="password"
             :readonly="loading"
+            :rules="[v => passwordRulesMet(v) || tdc('The password is not strong enough')]"
             :label="tdc('New password')"
           >
             <template #prepend>
               <q-icon name="lock" />
             </template>
           </s-input>
+
+          <PasswordStrengthMeter :password="password" />
 
           <s-input
             v-model="confirmPassword"
@@ -81,11 +84,14 @@ import { parseFieldErrors } from '../../utils/apiContract'
 
 import AllLogo from '../../components/AllLogo.vue'
 import { useShowLoginLogo } from '../../composables/useShowLoginLogo'
+import PasswordStrengthMeter from '../../components/PasswordStrengthMeter.vue'
+import { passwordRulesMet } from '../../utils/passwordStrength'
 
 export default defineComponent({
   name: 'ResetPasswordConfirmPage',
 
   components: {
+    PasswordStrengthMeter,
     AllLogo
   },
 
@@ -121,6 +127,7 @@ export default defineComponent({
   },
 
   methods: {
+    passwordRulesMet,
     async submit() {
       if (!this.canSubmit) return
 

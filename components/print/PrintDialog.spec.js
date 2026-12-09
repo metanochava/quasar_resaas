@@ -41,7 +41,7 @@ describe('s-print-dialog', () => {
   it('previews the PDF on the default paper', async () => {
     const w = mountDialog()
     await flushPromises()
-    expect(printing.documentPdf).toHaveBeenCalledWith('saude.vital_signs', 'v1', { paper: 'a7' })
+    expect(printing.documentPdf).toHaveBeenCalledWith('saude.vital_signs', 'v1', { paper: 'a7', orientation: 'portrait' })
     expect(w.find('iframe').attributes('src')).toBe('blob:preview')
   })
 
@@ -53,7 +53,7 @@ describe('s-print-dialog', () => {
 
     await w.find('[data-test="print-paper"]').setValue('a6')
     await flushPromises()
-    expect(printing.documentPdf).toHaveBeenLastCalledWith('saude.vital_signs', 'v1', { paper: 'a6' })
+    expect(printing.documentPdf).toHaveBeenLastCalledWith('saude.vital_signs', 'v1', { paper: 'a6', orientation: 'portrait' })
   })
 
   it('Print prints the previewed PDF and keeps the choice when asked', async () => {

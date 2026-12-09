@@ -4,7 +4,7 @@ import { HTTPAuth, url } from '../services/api'
 export const usePersonStore = createBaseStore(
   'person',
   {
-    app: 'django_resaas',
+    app: 'useraccess',
     model: 'Person'
   },
   {

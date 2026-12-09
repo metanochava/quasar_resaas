@@ -8,7 +8,7 @@ import { shared } from '../utils/sharedRequest'
 export const useEntityTypeStore = createBaseStore(
   'entitytype',
   {
-    app: 'django_resaas',
+    app: 'organizations',
     model: 'EntityType'
   },
   {

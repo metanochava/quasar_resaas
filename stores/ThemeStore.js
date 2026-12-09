@@ -9,7 +9,7 @@ import { createBaseStore } from '../base/base_store'
 export const useThemeStore = createBaseStore(
   'theme',
   {
-    app: 'django_resaas',
+    app: 'settings',
     model: 'Theme'
   }
 )

@@ -5,7 +5,7 @@ import { createBaseStore } from '../base/base_store'
 export const usePrinterStore = createBaseStore(
   'printer',
   {
-    app: 'django_resaas',
+    app: 'reports',
     model: 'Printer'
   }
 )

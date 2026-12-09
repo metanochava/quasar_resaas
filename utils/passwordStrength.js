@@ -28,3 +28,26 @@ export function passwordStrength(password) {
 
   return { score, level: LEVELS[score], percent: (score + 1) * 20 }
 }
+
+// The same rules as the backend (django_resaas saas/core/validators/password.py):
+// 8+ characters, an upper and a lower case letter, a digit, a symbol, no common
+// word and no single repeated character. Returns each rule with its result, so
+// a form can show what is still missing; `passwordRulesMet` is the gate.
+export const PASSWORD_RULES = [
+  { key: 'length', label: 'At least 8 characters', test: v => v.length >= 8 },
+  { key: 'upper', label: 'One upper case letter', test: v => /[A-Z]/.test(v) },
+  { key: 'lower', label: 'One lower case letter', test: v => /[a-z]/.test(v) },
+  { key: 'digit', label: 'One digit', test: v => /\d/.test(v) },
+  { key: 'symbol', label: 'One symbol', test: v => /[^A-Za-z0-9]/.test(v) },
+  { key: 'common', label: 'Not a common word', test: v => !COMMON.some(word => v.toLowerCase().includes(word)) },
+  { key: 'repeated', label: 'Not a single repeated character', test: v => !/^(.)\1+$/.test(v) },
+]
+
+export function passwordRules(password) {
+  const value = String(password || '')
+  return PASSWORD_RULES.map(rule => ({ key: rule.key, label: rule.label, ok: value.length > 0 && rule.test(value) }))
+}
+
+export function passwordRulesMet(password) {
+  return passwordRules(password).every(rule => rule.ok)
+}

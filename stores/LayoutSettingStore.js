@@ -7,7 +7,7 @@ import { createBaseStore } from '../base/base_store'
 export const useLayoutSettingStore = createBaseStore(
   'layoutsetting',
   {
-    app: 'django_resaas',
+    app: 'settings',
     model: 'LayoutSetting'
   }
 )

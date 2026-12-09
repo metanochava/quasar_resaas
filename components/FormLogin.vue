@@ -154,9 +154,10 @@
             type="password"
             autocomplete="new-password"
             :label="tdc('New password')"
-            :rules="[v => (v && v.length >= 8) || tdc('The password must be at least 8 characters long')]"
+            :rules="[v => passwordRulesMet(v) || tdc('The password is not strong enough')]"
             data-test="new-password"
           />
+          <PasswordStrengthMeter :password="newPassword" />
           <s-input
             v-model="confirmPassword"
             outlined
@@ -249,11 +250,14 @@ import { getStorage, setStorage } from '../services/storage'
 import { useUserStore } from '../stores/UserStore'
 import { useEntityStore } from '../stores/EntityStore'
 import { useEntityTypeStore } from '../stores/EntityTypeStore'
+import PasswordStrengthMeter from './PasswordStrengthMeter.vue'
+import { passwordRulesMet } from '../utils/passwordStrength'
 
 export default defineComponent({
   name: 'FormLogin',
 
   components: {
+    PasswordStrengthMeter,
     AllLogo,
     TwoFactorSetupDialog
   },
@@ -358,6 +362,7 @@ export default defineComponent({
   },
 
   methods: {
+    passwordRulesMet,
     startSso () {
       return startInteractive()
     },

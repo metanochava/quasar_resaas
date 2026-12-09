@@ -45,8 +45,8 @@
           </s-btn>
         </template>
 
-        <div class="col file-preview__body" :data-test="`file-preview-${kind}`">
-          <img v-if="kind === 'image'" :src="url" :alt="name" class="file-preview__image">
+        <div class="col file-preview__body" :class="{ 'file-preview__body--image': kind === 'image' }" :data-test="`file-preview-${kind}`">
+          <ImageZoomViewer v-if="kind === 'image'" :src="url" :alt="name" />
           <iframe v-else-if="kind === 'pdf' || kind === 'text'" :src="url" class="file-preview__frame" :title="name" />
           <video v-else-if="kind === 'video'" :src="url" controls class="file-preview__media" />
           <audio v-else-if="kind === 'audio'" :src="url" controls class="file-preview__audio" />
@@ -67,6 +67,7 @@
 import { computed, ref, watch } from 'vue'
 import { tdc } from '../../services/translation'
 import { fileUrl, fileName, fileKind, KIND_ICONS } from '../../utils/fileKind'
+import ImageZoomViewer from './ImageZoomViewer.vue'
 
 const props = defineProps({
   // see utils/fileKind.js for the accepted shapes
@@ -95,6 +96,11 @@ defineExpose({ open: () => { viewerOpen.value = true } })
   background: #f4f6f8;
 }
 .body--dark .file-preview__body { background: #1b1b1b; }
+.file-preview__body--image {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+}
 .file-preview__thumb {
   position: relative;
   overflow: hidden;

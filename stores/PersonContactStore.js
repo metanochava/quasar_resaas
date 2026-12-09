@@ -8,7 +8,7 @@ import { createBaseStore } from '../base/base_store'
 export const usePersonContactStore = createBaseStore(
   'person_contact',
   {
-    app: 'django_resaas',
+    app: 'useraccess',
     model: 'PersonContact'
   }
 )

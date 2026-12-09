@@ -19,7 +19,7 @@ function hostEntityTypeParams () {
 export const useEntityStore = createBaseStore(
   'entity',
   {
-    app: 'django_resaas',
+    app: 'organizations',
     model: 'Entity'
   },
   {

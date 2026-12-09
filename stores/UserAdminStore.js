@@ -16,7 +16,7 @@ import { HTTPAuth, url } from '../services/api'
 export const useUserAdminStore = createBaseStore(
   'user_admin',
   {
-    app: 'django_resaas',
+    app: 'useraccess',
     model: 'User'
   },
   {

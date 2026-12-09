@@ -197,6 +197,7 @@
                 dense
                 clearable
                 :type="isPwd ? 'password' : 'text'"
+                :rules="[v => passwordRulesMet(v) || tdc('The password is not strong enough')]"
                 :readonly="loading"
                 :label="tdc('Password')"
               >
@@ -211,6 +212,8 @@
                   />
                 </template>
               </s-input>
+
+              <PasswordStrengthMeter :password="password" />
 
               <s-input
                 v-model="confirmPassword"
@@ -282,11 +285,14 @@ import AllLogo from '../../components/AllLogo.vue'
 import OtpInput from '../../components/OtpInput.vue'
 
 import { useShowLoginLogo } from '../../composables/useShowLoginLogo'
+import PasswordStrengthMeter from '../../components/PasswordStrengthMeter.vue'
+import { passwordRulesMet } from '../../utils/passwordStrength'
 
 export default defineComponent({
   name: 'RegisterPage',
 
   components: {
+    PasswordStrengthMeter,
     AllLogo,
     OtpInput
   },
@@ -408,6 +414,7 @@ export default defineComponent({
   },
 
   methods: {
+    passwordRulesMet,
     firstFreeSuggestion () {
       return this.suggestions.find(s => this.availability[s]?.available !== false) || ''
     },

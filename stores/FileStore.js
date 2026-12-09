@@ -5,7 +5,7 @@ import { createBaseStore } from '../base/base_store'
 export const useFileStore = createBaseStore(
   'file',
   {
-    app: 'django_resaas',
+    app: 'documents',
     model: 'File'
   }
 )

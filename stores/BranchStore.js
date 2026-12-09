@@ -10,7 +10,7 @@ import { sDialog } from '../services/dialog'
 export const useBranchStore = createBaseStore(
   'branch',
   {
-    app: 'django_resaas',
+    app: 'organizations',
     model: 'Branch'
   },
 

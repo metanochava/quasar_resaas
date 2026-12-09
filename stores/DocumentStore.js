@@ -10,7 +10,7 @@ import { HTTPAuth, url } from '../services/api'
 // own create(), so a new Document's content_type/object_id is always
 // resolved server-side, never supplied by the frontend.
 export const useDocumentStore = createBaseStore('document', {
-  app: 'django_resaas',
+  app: 'documents',
   model: 'Document'
 }, {
   actions: {

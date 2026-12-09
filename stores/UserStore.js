@@ -69,7 +69,7 @@ function issueResaasContext(User) {
 export const useUserStore = createBaseStore(
   'user',
   {
-    app: 'django_resaas',
+    app: 'useraccess',
     model: 'User'
   },
   {
