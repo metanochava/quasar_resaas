@@ -1,6 +1,6 @@
 
 import { errorCode, errorMessage } from '../utils/apiContract'
-import { hasSessionToken, cookieSessionLive } from '../services/sessionToken'
+import { hasSessionToken, cookieSessionLive, canRefresh } from '../services/sessionToken'
 import { groupLabel } from '../utils/groupLabel'
 import { getStorage, setStorage, deleteStorage } from '../services/storage'
 import { HTTPAuth, HTTPClient, url } from '../services/api'
@@ -14,6 +14,45 @@ import { JSONSafeParse } from '../utils/json'
 
 import { createResaasContext,  clearResaasContext, getResaasContext } from '../services/tenantContext'
 import { shared, forgetShared } from '../utils/sharedRequest'
+
+// Proactive renewal: the access token is short-lived, so it is renewed a
+// minute before its "exp" (from the refresh token, as the session already
+// does on a 401). One timer per browser tab; it is re-armed after each renewal
+// and cancelled on logout. A failed renewal here is not a logout: the 401
+// handler in services/api.js still decides, on the next request.
+const PROACTIVE_REFRESH_MARGIN_MS = 60 * 1000
+const PROACTIVE_REFRESH_MIN_MS = 5 * 1000
+let proactiveRefreshTimer = null
+
+function cancelProactiveRefresh() {
+  if (proactiveRefreshTimer) clearTimeout(proactiveRefreshTimer)
+  proactiveRefreshTimer = null
+}
+
+function accessExpiryMs(access) {
+  try {
+    const payload = JSON.parse(atob(String(access).split('.')[1]))
+    return payload.exp ? payload.exp * 1000 : null
+  } catch {
+    return null
+  }
+}
+
+function scheduleProactiveRefresh(store, access) {
+  cancelProactiveRefresh()
+  const expiry = accessExpiryMs(access)
+  if (!expiry) return
+  const delay = Math.max(expiry - Date.now() - PROACTIVE_REFRESH_MARGIN_MS, PROACTIVE_REFRESH_MIN_MS)
+  proactiveRefreshTimer = setTimeout(async () => {
+    proactiveRefreshTimer = null
+    if (!store.access || !canRefresh()) return
+    try {
+      await store.refreshToken()
+    } catch {
+      // the next request's 401 decides (refresh, then logout if it is really gone)
+    }
+  }, delay)
+}
 
 // Module-level (not store state - a Promise isn't serializable/reactive
 // state anyway), shared across every call regardless of which component
@@ -578,6 +617,7 @@ export const useUserStore = createBaseStore(
       // or stored (services/sessionToken.js)
       this.access = data.tokens.access
       this.keepRefresh(data.tokens.refresh, data.refresh_cookie)
+      scheduleProactiveRefresh(this, this.access)
       // "Keep me signed in" lives in the access/refresh tokens stored above
       // (loadFromStorage() refreshes them) - a password is NEVER written to
       // any storage. Older versions stored 'username'/'password' keys here
@@ -639,6 +679,7 @@ export const useUserStore = createBaseStore(
 
       this.access = rsp.data.access
       this.keepRefresh(rsp.data.refresh, rsp.data.refresh_cookie)
+      scheduleProactiveRefresh(this, this.access)
       return rsp
     },
 
@@ -652,6 +693,7 @@ export const useUserStore = createBaseStore(
         if (!rsp.data?.access) return false
         this.access = rsp.data.access
         this.keepRefresh(rsp.data.refresh, rsp.data.refresh_cookie)
+        scheduleProactiveRefresh(this, this.access)
         await this.me()
         if (!this.data?.id) return false
         this.loginMsg = 'good'
@@ -774,6 +816,7 @@ export const useUserStore = createBaseStore(
         this.data = null
         this.refresh = null
         this.access = null
+        cancelProactiveRefresh()
         this.Groups = []
     
         this.Branchs = []
