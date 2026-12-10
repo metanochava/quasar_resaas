@@ -15,7 +15,7 @@ import AutoCrud from '../../components/auto/AutoCrud.vue'
 import { useUserStore } from '../../stores/UserStore'
 
 const User = useUserStore()
-const app = ref('django_resaas')
+const app = ref('menu')
 const model = ref('EntityMobileTab')
 // the entity is the request's context, never chosen here
 const ignore = ['created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'state', 'entity']

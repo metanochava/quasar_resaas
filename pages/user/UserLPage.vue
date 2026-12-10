@@ -16,7 +16,7 @@ import { ref, onMounted} from 'vue'
 
 
 const User =useUserStore()
-const app = ref('django_resaas')
+const app = ref('useraccess')
 const model = ref('User')
 
 onMounted(async () => {

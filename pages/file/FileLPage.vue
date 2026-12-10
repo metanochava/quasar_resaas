@@ -16,6 +16,6 @@ import { ref } from 'vue'
 
 
 const User = useUserStore()
-const app = ref('django_resaas')
+const app = ref('documents')
 const model = ref('File')
 </script>

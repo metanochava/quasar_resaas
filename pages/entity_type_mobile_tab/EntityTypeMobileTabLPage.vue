@@ -30,7 +30,7 @@ import { errorMessage } from '../../utils/apiContract.js'
 
 const $q = useQuasar()
 const User = useUserStore()
-const app = ref('django_resaas')
+const app = ref('menu')
 const model = ref('EntityTypeMobileTab')
 const ignore = ['created_at', 'updated_at', 'created_by', 'updated_by', 'deleted_at', 'state']
 const entityType = ref(null)
