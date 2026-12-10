@@ -100,7 +100,6 @@ async function submit() {
           />
 
           <PasswordStrengthMeter :password="next" />
-          </div>
         </div>
 
         <s-input
