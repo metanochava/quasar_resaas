@@ -190,7 +190,10 @@ const createClient = (auth = false, blob = false) => {
         }
       }
 
-      Alert(error?.response)
+      // an authenticated request that answers 401 means the session has ended:
+      // the logout below takes the user to the sign-in page, so the server's
+      // raw message ("Authentication credentials were not provided.") is not shown
+      if (!(auth && status === 401)) Alert(error?.response)
 
       if (status === 401)
         useUserStore().logout('N')
