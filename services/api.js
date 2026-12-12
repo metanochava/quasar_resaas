@@ -190,10 +190,14 @@ const createClient = (auth = false, blob = false) => {
         }
       }
 
-      // an authenticated request that answers 401 means the session has ended:
-      // the logout below takes the user to the sign-in page, so the server's
-      // raw message ("Authentication credentials were not provided.") is not shown
-      if (!(auth && status === 401)) Alert(error?.response)
+      // a 401 on an authenticated request, or on the refresh itself (a revoked
+      // or blacklisted refresh token), means the session has ended: the logout
+      // below takes the user to the sign-in page, so the server's raw message
+      // ("Authentication credentials were not provided.", "Token is blacklisted")
+      // is not shown
+      const sessionEnded = status === 401 &&
+        (auth || String(originalRequest?.url || '').includes('refresh_token/'))
+      if (!sessionEnded) Alert(error?.response)
 
       if (status === 401)
         useUserStore().logout('N')
