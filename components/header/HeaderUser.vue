@@ -287,9 +287,11 @@
             </s-btn>
           </q-card-actions>
 
-          <!-- VISITANTE -->
+          <!-- VISITANTE: only without a session. With a live session whose data
+               is still loading (e.g. right after a reload on /account) the
+               sign-in and register buttons must not appear -->
           <q-card-actions
-            v-else
+            v-else-if="!User.hasSession()"
             align="around"
             class="menu-actions"
           >

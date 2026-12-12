@@ -47,24 +47,24 @@ describe('HomeDashboards - dashboards of the EntityType module', () => {
   it('shows every authorized dashboard of the module as tabs, the first by order selected', async () => {
     const w = setup([
       { name: 'saude', module: 'health', label: 'Clinic', order: 10 },
-      { name: 'saude_reception', module: 'health', label: 'Reception', order: 1 },
+      { name: 'health_reception', module: 'health', label: 'Reception', order: 1 },
       { name: 'hr', module: 'hr', label: 'HR', order: 5 }
     ])
     await flushPromises()
 
     const tabs = w.findAll('[data-test="home-dashboard-tabs"] .q-tab')
     expect(tabs.map((t) => t.text())).toEqual(['Reception', 'Clinic'])
-    expect(w.find('[data-test="renderer"]').text()).toBe('saude_reception')
+    expect(w.find('[data-test="renderer"]').text()).toBe('health_reception')
   })
 
   it('an Entity saved from the old userEntitys payload (entityType only) still gets its dashboard', async () => {
     const w = setup(
-      [{ name: 'saude_doctor', module: 'health', label: 'My Patients', order: 3 }, { name: 'hr', module: 'hr', label: 'HR', order: 5 }],
+      [{ name: 'health_doctor', module: 'health', label: 'My Patients', order: 3 }, { name: 'hr', module: 'hr', label: 'HR', order: 5 }],
       { id: 'amal', entityType: { id: 't1', value: 't1', label: 'Saude' }, dashboard: { id: 'Auto', value: 'Auto', label: 'Auto' } }
     )
     await flushPromises()
 
-    expect(w.find('[data-test="renderer"]').text()).toBe('saude_doctor')
+    expect(w.find('[data-test="renderer"]').text()).toBe('health_doctor')
   })
 
   it('never offers a dashboard of another module', async () => {
