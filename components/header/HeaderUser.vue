@@ -260,20 +260,6 @@
             </s-btn>
 
             <s-btn
-              icon="palette"
-              dense
-              flat
-              color="accent"
-              data-test="header-appearance"
-              v-close-popup
-              @click="User.toggleThemeStudio()"
-            >
-              <s-tooltip>
-                {{ tdc('Appearance') }}
-              </s-tooltip>
-            </s-btn>
-
-            <s-btn
 
               icon="logout"
               dense

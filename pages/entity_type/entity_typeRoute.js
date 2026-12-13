@@ -24,6 +24,17 @@ export let entity_typeRoutes = [
     },
   },
   {
+    path: '/appearance_entitytype/:id',
+    name: 'appearance_entitytype',
+    component: () => import('./EntityTypeAppearancePage.vue'),
+    meta: {
+      title: tdc('Appearance') + ' ' + tdc('entity type'),
+      requiresAuth: true,
+      icon: 'palette',
+      requiredRole: 'change_entitytype',
+    },
+  },
+  {
     path: '/change_entitytype/:id',
     name: 'change_entitytype',
     component: () => import('./EntityTypeSEPage.vue'),

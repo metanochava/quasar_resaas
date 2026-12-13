@@ -8,9 +8,13 @@ import AccountContacts from '../../components/user/account/AccountContacts.vue'
 import AccountSecurity from '../../components/user/account/AccountSecurity.vue'
 import AccountSessions from '../../components/user/account/AccountSessions.vue'
 import AccountPreferences from '../../components/user/account/AccountPreferences.vue'
+import { defineAsyncComponent } from 'vue'
 
 import { useUserStore } from '../../stores/UserStore'
 import { tdc } from '../../services/translation'
+
+// loaded when the section opens (the theme studio and its stores are heavy)
+const AccountAppearance = defineAsyncComponent(() => import('../../components/user/account/AccountAppearance.vue'))
 
 // Account Center of the signed-in user (route "account"). This page only
 // orchestrates: it owns which section is showing and hands the user to each
@@ -28,7 +32,8 @@ const SECTIONS = [
   { id: 'security', label: 'Security', icon: 'shield' },
   { id: 'contacts', label: 'Contacts', icon: 'alternate_email' },
   { id: 'sessions', label: 'Sessions', icon: 'devices' },
-  { id: 'preferences', label: 'Preferences', icon: 'tune' }
+  { id: 'preferences', label: 'Preferences', icon: 'tune' },
+  { id: 'appearance', label: 'Appearance', icon: 'palette' }
 ]
 
 const instance = getCurrentInstance()
@@ -114,6 +119,10 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', warnBeforeLeavi
 
           <q-tab-panel name="preferences" class="q-pa-none">
             <AccountPreferences />
+          </q-tab-panel>
+
+          <q-tab-panel name="appearance" class="q-pa-none">
+            <AccountAppearance />
           </q-tab-panel>
         </q-tab-panels>
       </main>

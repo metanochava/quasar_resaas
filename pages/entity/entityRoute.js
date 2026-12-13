@@ -37,6 +37,18 @@ export let entityRoutes = [
     },
   },
   {
+    // the Entity's theme (its own page, not a dialog of the edit page)
+    path: '/appearance_entity/:id',
+    name: 'appearance_entity',
+    component: () => import('./EntityAppearancePage.vue'),
+    meta: {
+      title: tdc('Appearance') + ' ' + tdc('entity'),
+      requiresAuth: true,
+      icon: 'palette',
+      requiredRole: 'change_entity',
+    },
+  },
+  {
     path: '/view_entity/:id',
     name: 'view_entity',
     component: () => import('./EntityVPage.vue'),
