@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "0.0.1504",
+  "version": "0.0.1505",
   "description": "Quasar rest SaaS",
   "keywords": [
     "quasar",
