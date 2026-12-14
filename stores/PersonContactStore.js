@@ -9,6 +9,8 @@ export const usePersonContactStore = createBaseStore(
   'person_contact',
   {
     app: 'useraccess',
-    model: 'PersonContact'
+    model: 'PersonContact',
+    // the router mounts it under django_resaas/ (urls.py), not under the app label
+    url: 'django_resaas/personcontacts'
   }
 )

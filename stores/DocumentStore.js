@@ -11,7 +11,9 @@ import { HTTPAuth, url } from '../services/api'
 // resolved server-side, never supplied by the frontend.
 export const useDocumentStore = createBaseStore('document', {
   app: 'documents',
-  model: 'Document'
+  model: 'Document',
+  // the router mounts it under django_resaas/ (urls.py), not under the app label
+  url: 'django_resaas/documents'
 }, {
   actions: {
     // A document may have several files (DocumentFile): the sub-resource
