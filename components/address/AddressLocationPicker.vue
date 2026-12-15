@@ -32,7 +32,7 @@ dense
 outlined
 clearable
 :label="mapsReady ? tdc('Search an address') : tdc('Formatted address')"
-:disable="!mapsReady && false"
+:disable="readonly"
 @update:model-value="onSearchTextChange"
 >
 <template #prepend>
@@ -41,7 +41,7 @@ clearable
 </s-input>
 </div>
 <div class="col-auto">
-<s-btn
+<s-btn :disable="readonly"
 round
 color="primary"
 icon="my_location"
@@ -89,7 +89,7 @@ class="coords-chip"
 <!-- ============================================= -->
 <div class="col-12"><div class="row q-col-gutter-md q-row-gutter-sm">
 <div class="col-12 col-sm-6">
-<s-input
+<s-input :disable="readonly"
 v-model.number="form.latitude"
 dense
 outlined
@@ -99,7 +99,7 @@ type="number"
 />
 </div>
 <div class="col-12 col-sm-6">
-<s-input
+<s-input :disable="readonly"
 v-model.number="form.longitude"
 dense
 outlined
@@ -119,7 +119,7 @@ icon="edit_location_alt"
 header-class="text-caption text-weight-medium"
 >
 <div class="row q-col-gutter-md q-row-gutter-sm q-pt-md"><div class="col-12">
-<s-input
+<s-input :disable="readonly"
 v-model="form.formatted_address"
 dense
 outlined
@@ -128,16 +128,16 @@ outlined
 /></div>
 <div class="col-12"><div class="row q-col-gutter-md q-row-gutter-sm">
 <div class="col-12 col-sm-6">
-<s-input v-model="form.locality" dense outlined :label="tdc('City')" @update:model-value="emitUpdate" />
+<s-input :disable="readonly" v-model="form.locality" dense outlined :label="tdc('City')" @update:model-value="emitUpdate" />
 </div>
 <div class="col-12 col-sm-6">
-<s-input v-model="form.administrative_area_level_1" dense outlined :label="tdc('Province / State')" @update:model-value="emitUpdate" />
+<s-input :disable="readonly" v-model="form.administrative_area_level_1" dense outlined :label="tdc('Province / State')" @update:model-value="emitUpdate" />
 </div>
 <div class="col-12 col-sm-6">
-<s-input v-model="form.postal_code" dense outlined :label="tdc('Postal code')" @update:model-value="emitUpdate" />
+<s-input :disable="readonly" v-model="form.postal_code" dense outlined :label="tdc('Postal code')" @update:model-value="emitUpdate" />
 </div>
 <div class="col-12 col-sm-6">
-<s-select
+<s-select :disable="readonly"
 :model-value="form.country_code"
 dense
 outlined
@@ -162,6 +162,8 @@ import { hasGoogleMapsKey, loadGoogleMaps } from '../../services/googleMaps'
 import { COUNTRIES } from '../../utils/countries'
 const props = defineProps({
 modelValue: { type: Object, default: null },
+// read-only: shows the location (map and fields) without allowing any change
+readonly: { type: Boolean, default: false },
 // Optional - shown on the marker's InfoWindow card when both (or
 // either) are provided. `cardImage` accepts a plain URL string or
 // anything File-shaped with a browser-usable URL (an unsaved
@@ -302,6 +304,7 @@ infoWindow.open({ anchor: marker, map })
 }
 watch(() => [props.cardTitle, resolvedCardImage.value, props.cardText], refreshInfoWindow)
 function emitUpdate() {
+if (props.readonly) return
 if (suppressWatch) return
 // Only the fields AddressSerializer actually accepts as input - an
 // existing address's API response (loaded via hydrateFrom) also
@@ -352,14 +355,16 @@ styles: $q.dark.isActive ? DARK_MAP_STYLE : []
 marker = new window.google.maps.Marker({
 map,
 position: center,
-draggable: true
+draggable: !props.readonly
 })
 geocoder = new window.google.maps.Geocoder()
 marker.addListener('dragend', () => {
+if (props.readonly) return
 const position = marker.getPosition()
 reverseGeocode(position.lat(), position.lng())
 })
 map.addListener('click', (event) => {
+if (props.readonly) return
 marker.setPosition(event.latLng)
 reverseGeocode(event.latLng.lat(), event.latLng.lng())
 })

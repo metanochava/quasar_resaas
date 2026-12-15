@@ -55,6 +55,16 @@
       >
         <!-- opening hours inside the form, under the fields: add/remove
              controls only show with add_/delete_branchopeninghours -->
+        <template #right>
+          <AddressLocationPicker
+            :model-value="Branch.form.address"
+            :card-title="Branch.form.name"
+            :card-image="Branch.form.photo"
+            :card-text="Branch.form.description"
+            readonly
+          />
+        </template>
+
         <template #bottom>
           <BranchOpeningHours v-if="route.params.id" :branch-id="route.params.id" />
         </template>
@@ -71,6 +81,7 @@ import { useQuasar } from 'quasar'
 import { useBranchStore } from '../../stores/BranchStore'
 import { tdc } from '../../services/translation'
 import FormTwo from '../../components/auto/FormTwo.vue'
+import AddressLocationPicker from '../../components/address/AddressLocationPicker.vue'
 import BranchOpeningHours from '../../components/branch/BranchOpeningHours.vue'
 
 // ---------------- ROUTE / QUASAR ----------------

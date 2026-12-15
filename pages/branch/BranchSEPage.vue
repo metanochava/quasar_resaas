@@ -19,12 +19,12 @@
           @update:model-value="Branch.form = { ...Branch.form, address: $event }"
         />
       </template>
-    </FormTwo>
 
-    <!-- when the branch is open (edited once the branch exists) -->
-    <div v-if="route.params.id" class="q-mt-md">
-      <BranchOpeningHours :branch-id="route.params.id" />
-    </div>
+      <!-- opening hours inside the form, under the fields (once the branch exists) -->
+      <template #bottom>
+        <BranchOpeningHours v-if="route.params.id" :branch-id="route.params.id" />
+      </template>
+    </FormTwo>
 
   </q-page>
 </template>
