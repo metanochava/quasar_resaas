@@ -53,8 +53,9 @@
         :ignore-fields="ignoreFields"
         @saved="onSaved"
       >
-        <!-- right column: opening hours (only once the branch exists) -->
-        <template #right>
+        <!-- opening hours inside the form, under the fields: add/remove
+             controls only show with add_/delete_branchopeninghours -->
+        <template #bottom>
           <BranchOpeningHours v-if="route.params.id" :branch-id="route.params.id" />
         </template>
       </FormTwo>

@@ -55,6 +55,7 @@ const hasFooter = computed(() => !!slots.footer)
 
 const hasLeft = computed(() => !!slots.left)
 const hasRight = computed(() => !!slots.right)
+const hasBottom = computed(() => !!slots.bottom)
 
 // 🔥 DYNAMIC CLASSES (GUARDED)
 const leftClass = computed(() => props.leftCol || 'col-3')
@@ -190,6 +191,11 @@ function onDelete() {
           <slot name="right" />
         </div>
 
+      </div>
+
+      <!-- BOTTOM: full width, inside the form card, under the fields (opt-in) -->
+      <div v-if="hasBottom" class="q-mt-md">
+        <slot name="bottom" />
       </div>
 
     </q-card-section>
