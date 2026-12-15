@@ -52,44 +52,6 @@
 
 
     <!-- ===================================================== -->
-    <!-- THEME STUDIO -->
-    <!-- ===================================================== -->
-
-    <q-dialog
-      v-model="openTheme"
-      persistent
-      full-height
-      full-width
-    >
-
-      <s-modal-card :title="tdc('Theme Management')" icon="palette" fullscreen @close="openTheme = false">
-        <ThemeStudioEngine
-          scope="entity"
-
-          :entity-type="EntityType.row"
-
-          :entity="Entity.form"
-
-          :user="User.data"
-
-          :entity-type-store="EntityType"
-
-          :entity-store="Entity"
-
-          :user-store="User"
-
-          :themes="Theme.rows"
-
-          :layouts="LayoutSetting.rows"
-
-          @saved="onThemeSaved"
-        />
-      </s-modal-card>
-
-    </q-dialog>
-
-
-    <!-- ===================================================== -->
     <!-- NOTIFICATION PROVIDERS -->
     <!-- ===================================================== -->
 
@@ -108,7 +70,7 @@
     <!-- ===================================================== -->
 
     <div
-      v-if="Entity.loading"
+      v-if="!ready || Entity.loading"
       class="flex flex-center q-pa-lg"
     >
 
@@ -180,17 +142,6 @@
       </template>
 
 
-      <!-- =================================================== -->
-      <!-- FOOTER -->
-      <!-- =================================================== -->
-
-      <template
-        #footer
-        v-if="Entity.form?.id"
-      >
-
-      </template>
-
     </FormTwo>
 
   </q-page>
@@ -208,7 +159,8 @@ import {
 
 
 import {
-  useRoute
+  useRoute,
+  useRouter
 } from 'vue-router'
 
 
@@ -234,10 +186,6 @@ import EntityBranchesPanel from './EntityBranchesPanel.vue'
 
 import EntityStoragePanel from './EntityStoragePanel.vue'
 
-import {
-  ThemeStudioEngine
-} from '../../components/theme/index.js'
-
 
 // ===========================================================
 // STORES
@@ -250,14 +198,6 @@ import {
 import {
   useEntityTypeStore
 } from '../../stores/EntityTypeStore'
-
-import {
-  useThemeStore
-} from '../../stores/ThemeStore'
-
-import {
-  useLayoutSettingStore
-} from '../../stores/LayoutSettingStore'
 
 import {
   useUserStore
@@ -278,6 +218,7 @@ import {
 // ===========================================================
 
 const route = useRoute()
+const router = useRouter()
 
 
 // ===========================================================
@@ -287,10 +228,6 @@ const route = useRoute()
 const Entity = useEntityStore()
 
 const EntityType = useEntityTypeStore()
-
-const Theme = useThemeStore()
-
-const LayoutSetting = useLayoutSettingStore()
 
 const User = useUserStore()
 
@@ -307,8 +244,6 @@ const openModels = ref(false)
 
 const openGroups = ref(false)
 
-const openTheme = ref(false)
-
 const openNotificationCredentials = ref(false)
 
 
@@ -324,12 +259,6 @@ const entityTypeId = computed(() => {
   const entityTypeRef = Entity.form?.entity_type
   return entityTypeRef?.id || entityTypeRef?.value || entityTypeRef || null
 })
-
-
-// ===========================================================
-// THEME STUDIO
-// ===========================================================
-
 
 
 // ===========================================================
@@ -458,61 +387,19 @@ async function loadEntityType() {
 
 
 // ===========================================================
-// OPEN THEME STUDIO
+// THEME (its own page, not a dialog of this one)
 // ===========================================================
 
-async function openThemeStudio() {
+function openThemeStudio() {
 
   if (!Entity.form?.id) {
     return
   }
 
-
-  try {
-
-
-
-    // =======================================================
-    // Carregar EntityType
-    // =======================================================
-
-    await loadEntityType()
-
-
-    // =======================================================
-    // Catálogos
-    // =======================================================
-
-    await Promise.all([
-
-      Theme.loadData?.({
-        page_size: 100
-      }),
-
-      LayoutSetting.loadData?.({
-        page_size: 100
-      })
-
-    ])
-
-
-    // =======================================================
-    // ABRIR
-    // =======================================================
-
-    openTheme.value =
-      true
-
-  }
-
-  catch (error) {
-
-    console.error(
-      'Error opening Theme Studio:',
-      error
-    )
-
-  }
+  router.push({
+    name: 'appearance_entity',
+    params: { id: Entity.form.id }
+  })
 
 }
 
@@ -553,10 +440,6 @@ async function init() {
 
     await loadEntityType()
 
-
-    ready.value =
-      true
-
   }
 
   catch (err) {
@@ -565,6 +448,15 @@ async function init() {
       'Error initializing page:',
       err
     )
+
+  }
+
+  finally {
+
+    // the form only renders once the entity is loaded (no empty flash, no
+    // right panel appearing later); a failed load still shows the page
+    ready.value =
+      true
 
   }
 
@@ -609,76 +501,6 @@ function onSaved(res) {
 
     Entity.form =
       res
-
-  }
-
-}
-
-
-// ===========================================================
-// THEME SAVED
-// ===========================================================
-
-async function onThemeSaved() {
-
-  try {
-
-    // =======================================================
-    // RELOAD DA ENTITY
-    // =======================================================
-
-    if (Entity.form?.id) {
-
-      const entity =
-        await Entity.getById(
-          Entity.form.id
-        )
-
-
-      if (entity) {
-
-        Entity.row =
-          entity
-
-        Entity.form =
-          entity
-
-      }
-
-    }
-
-
-    // =======================================================
-    // Se a Entity actual for também a Entity activa do User,
-    // actualiza a configuração efectiva da interface.
-    // =======================================================
-
-    if (
-      String(User?.Entity?.id)
-      ===
-      String(Entity.form?.id)
-    ) {
-
-      if (
-        typeof User.loadEffectiveLayout
-        ===
-        'function'
-      ) {
-
-        await User.loadEffectiveLayout()
-
-      }
-
-    }
-
-  }
-
-  catch (error) {
-
-    console.error(
-      'Error refreshing Theme Studio:',
-      error
-    )
 
   }
 
