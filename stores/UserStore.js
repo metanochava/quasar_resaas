@@ -6,6 +6,7 @@ import { getStorage, setStorage, deleteStorage } from '../services/storage'
 import { HTTPAuth, HTTPClient, url } from '../services/api'
 import { signOutHereRequest, signOutRequest, ssoEnabled } from '../services/sso'
 import { useLanguageStore } from  './LanguageStore'
+import { useDashboardStore } from './DashboardStore'
 
 import { createBaseStore } from '../base/base_store'
 import { clearPersistedStates } from '../base/persistence'
@@ -812,6 +813,10 @@ export const useUserStore = createBaseStore(
       // logout request must not leave the session (tokens) on the device.
       const clearLocalSession = () => {
         if (userId) clearPersistedStates({ userId })
+
+        // the dashboard list is the previous user's (their modules and permissions);
+        // the next user must not get a tab, or request one, from it
+        useDashboardStore().$patch({ dashboards: [] })
 
         this.data = null
         this.refresh = null

@@ -3,12 +3,15 @@
        a preview of the PDF on the chosen printer / paper, then Print. The
        browser's own print window only comes up for the last step (a web page
        cannot send to a printer by itself). -->
-  <q-dialog v-model="open" persistent>
+  <!-- fullscreen: the same size as the caller's own full-screen dialog (e.g. vital signs
+       recording); the default is the 1200px preview window -->
+  <q-dialog v-model="open" persistent :full-width="fullscreen" :full-height="fullscreen">
     <s-modal-card
       :title="document_ ? `${tdc('Print')} ${tdc(document_.label)}` : tdc('Print')"
       icon="print"
-      width="1200px"
-      style="max-width: 96vw"
+      :fullscreen="fullscreen"
+      :width="fullscreen ? undefined : '1200px'"
+      :style="fullscreen ? undefined : 'max-width: 96vw'"
       data-test="print-dialog"
       @close="open = false"
     >
@@ -97,7 +100,8 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   // the document's code, e.g. "sales.receipt"
   document: { type: String, required: true },
-  objectId: { type: [String, Number], default: null }
+  objectId: { type: [String, Number], default: null },
+  fullscreen: { type: Boolean, default: false }
 })
 const emit = defineEmits(['update:modelValue', 'printed'])
 
