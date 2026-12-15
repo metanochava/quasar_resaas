@@ -1,5 +1,5 @@
 <template>
-  <q-page class="q-pa-sm">
+  <q-page class="column q-pa-sm full-height overflow-hidden">
 
     <!-- ===================================================== -->
     <!-- APPS -->
@@ -69,80 +69,90 @@
     <!-- LOADING -->
     <!-- ===================================================== -->
 
-    <div
-      v-if="!ready || Entity.loading"
-      class="flex flex-center q-pa-lg"
-    >
+    <div class="col overflow-hidden">
 
-      <q-spinner :color="$q.dark.isActive ? 'white' : 'primary'" size="48px" />
-
-    </div>
-
-
-    <!-- ===================================================== -->
-    <!-- FORM -->
-    <!-- ===================================================== -->
-
-    <FormTwo
-      v-else
-
-      :store="Entity"
-
-      :ignore-fields="ignoreFields"
-
-      @saved="onSaved"
-    >
-
-      <!-- =================================================== -->
-      <!-- RIGHT -->
-      <!-- =================================================== -->
-
-      <template
-        #right
-        v-if="Entity.form?.id"
+      <div
+        v-if="!ready || Entity.loading"
+        class="flex flex-center q-pa-lg"
       >
 
-        <ManagementPanel>
-          <ManagementItem
-            icon="extension"
-            :label="tdc('Apps')"
-            @click="openApps = true"
-          />
+        <q-spinner :color="$q.dark.isActive ? 'white' : 'primary'" size="48px" />
 
-          <ManagementItem
-            icon="table_chart"
-            :label="tdc('Models')"
-            @click="openModels = true"
-          />
-
-          <ManagementItem
-            icon="groups"
-            :label="tdc('Groups')"
-            @click="openGroups = true"
-          />
-
-          <ManagementItem
-            icon="palette"
-            :label="tdc('Theme Management')"
-            @click="openThemeStudio"
-          />
-
-          <ManagementItem
-            icon="forum"
-            :label="tdc('Notification Providers')"
-            @click="openNotificationCredentials = true"
-          />
-        </ManagementPanel>
-
-        <div class="q-mt-md q-gutter-md">
-          <EntityBranchesPanel :entity-id="Entity.form?.id" />
-          <EntityStoragePanel :entity-id="Entity.form?.id" />
-        </div>
-
-      </template>
+      </div>
 
 
-    </FormTwo>
+      <!-- ===================================================== -->
+      <!-- FORM -->
+      <!-- ===================================================== -->
+
+      <FormTwo
+        v-else
+
+        class="full-height"
+
+        :store="Entity"
+
+        :ignore-fields="ignoreFields"
+
+        @saved="onSaved"
+
+        centerCol="col-8"
+
+        rightCol="col-4"
+      >
+
+        <!-- =================================================== -->
+        <!-- RIGHT -->
+        <!-- =================================================== -->
+
+        <template
+          #right
+          v-if="Entity.form?.id"
+        >
+
+          <ManagementPanel>
+            <ManagementItem
+              icon="extension"
+              :label="tdc('Apps')"
+              @click="openApps = true"
+            />
+
+            <ManagementItem
+              icon="table_chart"
+              :label="tdc('Models')"
+              @click="openModels = true"
+            />
+
+            <ManagementItem
+              icon="groups"
+              :label="tdc('Groups')"
+              @click="openGroups = true"
+            />
+
+            <ManagementItem
+              icon="palette"
+              :label="tdc('Theme Management')"
+              @click="openThemeStudio"
+            />
+
+            <ManagementItem
+              icon="forum"
+              :label="tdc('Notification Providers')"
+              @click="openNotificationCredentials = true"
+            />
+          </ManagementPanel>
+
+          <div class="q-mt-md q-gutter-md">
+            <EntityBranchesPanel :entity-id="Entity.form?.id" />
+            <EntityStoragePanel :entity-id="Entity.form?.id" />
+          </div>
+
+        </template>
+
+
+      </FormTwo>
+
+    </div>
 
   </q-page>
 </template>
