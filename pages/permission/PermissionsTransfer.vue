@@ -10,14 +10,14 @@
     <s-btn
       v-if="User.can(viewPermission)"
       flat dense :icon="FORMATS[format].icon" color="primary"
-      :label="tdc(`Download ${FORMATS[format].label}`)" :loading="busy === format"
+      :label="tdc('Download {format}', { format: FORMATS[format].label })" :loading="busy === format"
       data-test="permissions-transfer-data"
       @click="download(dataAction, format)"
     />
     <s-btn
       v-if="User.can(changePermission)"
       flat dense icon="upload_file" color="primary"
-      :label="tdc(`Import ${FORMATS[format].label}`)"
+      :label="tdc('Import {format}', { format: FORMATS[format].label })"
       data-test="permissions-transfer-import"
       @click="openImport"
     />
@@ -29,7 +29,7 @@
       <p class="text-body2">{{ tdc(importHint) }}</p>
 
       <s-file v-model="file" :accept="FORMATS[format].accept"
-              :label="tdc(`${FORMATS[format].label} file`)" data-test="permissions-transfer-file" />
+              :label="tdc('{format} file', { format: FORMATS[format].label })" data-test="permissions-transfer-file" />
 
       <q-option-group
         v-model="mode"

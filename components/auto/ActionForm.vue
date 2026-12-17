@@ -1,9 +1,8 @@
 <template>
 
-  <s-card
-    flat
-    class="q-pa-sm"
-  >
+  <!-- a plain bar, not a card: it sits inside the footer of the card it
+       belongs to (FormTwo / FormModal), so the buttons stay inside it -->
+  <div class="q-pa-sm">
 
     <div class="row col-12 items-center">
 
@@ -11,7 +10,7 @@
           LEFT
       ====================================== -->
 
-      <div class="col-2 row justify-start q-gutter-sm">
+      <div class="col-auto row no-wrap justify-start q-gutter-sm action-form-btns">
 
         <s-btn
           v-if="
@@ -40,7 +39,7 @@
           RIGHT
       ====================================== -->
 
-      <div class="col-10 row justify-end q-gutter-sm " style="margin-right:-25px;">
+      <div class="col row no-wrap justify-end q-gutter-sm action-form-btns">
 
         <!-- CANCEL -->
         <s-btn
@@ -120,7 +119,7 @@
       @confirm="deleteRecord"
     />
 
-  </s-card>
+  </div>
 
 
 </template>
@@ -244,3 +243,12 @@ const deleteRecord = async () => {
 }
 
 </script>
+
+<style scoped>
+/* every button keeps its icon and label on one line (a narrow column used
+   to stack the icon above the text) */
+.action-form-btns :deep(.q-btn) {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+}
+</style>

@@ -396,6 +396,14 @@ function isDeleted(x) {
   return Boolean(x && x.deleted_at)
 }
 
+// The row's "Edit" item opens the edit route. It is a click handler (not a
+// q-item :to) so the side button, which opens the edit dialog, never also
+// navigates: that button stops the click, and the item only runs this.
+function goToChange(row) {
+  if (!props.config?.routes?.change) return
+  router.push({ name: props.config.routes.change, params: { id: row?.id } })
+}
+
 function goToRoute(id) {
   if (!props.config?.routes?.view) return
   
@@ -1060,11 +1068,8 @@ function filteredItems(row, field) {
                     !isDeleted(slotRow.row) &&
                     (!rowEditable || rowEditable(slotRow.row))
                   "
-                  :to="{
-                    name:props.config.routes.change,
-                    params:{id:slotRow.row?.id}
-                  }"
                   clickable
+                  @click="goToChange(slotRow.row)"
                 >
 
                   <q-item-section
@@ -1367,11 +1372,8 @@ function filteredItems(row, field) {
                     !isDeleted(slotRow.row) &&
                     (!rowEditable || rowEditable(slotRow.row))
                   "
-                  :to="{
-                    name:props.config.routes.change,
-                    params:{id:slotRow.row?.id}
-                  }"
                   clickable
+                  @click="goToChange(slotRow.row)"
                 >
 
                   <q-item-section

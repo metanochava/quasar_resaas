@@ -48,7 +48,8 @@ export let entity_typeRoutes = [
   {
     path: '/view_entitytype/:id',
     name: 'view_entitytype',
-    component: () => import('./EntityTypeVPage.vue'),
+    // same page as change_entitytype (layout, management panels, theme route)
+    component: () => import('./EntityTypeSEPage.vue'),
     meta: {
       title: tdc('View') + ' ' + tdc('entity type'),
       requiresAuth: true,

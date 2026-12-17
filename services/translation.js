@@ -26,19 +26,45 @@ import {useLanguageStore } from '../stores/LanguageStore';
 //   )
 // }
 
-export const tdc = (texto = '') => {
-  if (!getActivePinia()) return texto
+// Translates a canonical English text. Named values fill its {name}
+// placeholders: tdc('Download {format}', { format: 'CSV' }).
+export const tdc = (texto = '', params = null) => {
+  if (!getActivePinia()) return fill(texto, params)
 
   const store = useLanguageStore()
   const chave = texto?.toLowerCase()?.trim()
   const traducao = store.TraducaoMap[chave]
 
-  if (!traducao) return texto
+  if (!traducao) {
+    reportMissing(store, chave)
+    return fill(texto, params)
+  }
 
   // keys are matched without case ("Exam request result" finds the
   // "exam request result" row): a text that starts with a capital gets a
   // translation that starts with one too ("Resultado de pedido de exame")
-  return capitalizeLike(String(texto).trim(), traducao)
+  return fill(capitalizeLike(String(texto).trim(), traducao), params)
+}
+
+// {name} takes the value of params.name. A placeholder without a value stays as
+// written. Anything that is not an object (a tdc used as a callback gets an
+// index as second argument) changes nothing.
+export function fill (texto, params) {
+  if (!params || typeof params !== 'object' || typeof texto !== 'string') return texto
+  return texto.replace(/\{(\w+)\}/g, (match, name) =>
+    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match
+  )
+}
+
+// Development only: the texts without a translation in the current language,
+// once each, in the console (the backend logs the same gaps for the lang modules).
+const reportedMissing = new Set()
+function reportMissing (store, chave) {
+  if (!import.meta.env?.DEV || !chave || reportedMissing.has(chave) || reportedMissing.size >= 2000) return
+  const code = String(store.current?.code || '').toLowerCase().replace('-', '')
+  if (code === 'en' || code === 'enus') return // English is the key itself
+  reportedMissing.add(chave)
+  console.debug(`[tdc] no translation in ${store.current?.code} for "${chave}"`)
 }
 
 export function capitalizeLike (original, translation) {

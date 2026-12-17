@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, useSlots } from 'vue'
+import { ref, computed, useSlots, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { tdc } from '../../services/translation'
 import Form from '../engine/FormComponent.vue'
@@ -45,6 +45,46 @@ const boxedStyle = computed(() => {
 })
 
 const formRef = ref(null)
+
+// 🔥 FIT TO THE ROUTE AREA: the body scrolls inside the card (like
+// change_entitytype). The app scrolls its pages in .route-scroll; the card
+// is sized to what is left of that area below its top edge, so pages need
+// no height classes. Outside a .route-scroll (dialogs) nothing changes.
+const rootEl = ref(null)
+const fitHeight = ref(null)
+// no route area (dialogs): 100% of the parent, exactly as the card had before
+const fitStyle = computed(() => ({ height: fitHeight.value ? fitHeight.value + 'px' : '100%' }))
+
+let observer = null
+
+function fit() {
+  const root = rootEl.value
+  const area = root?.closest('.route-scroll')
+  if (!area) {
+    fitHeight.value = null
+    return
+  }
+  const top = root.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop
+  fitHeight.value = Math.max(area.clientHeight - top - 16, 240)
+}
+
+onMounted(() => {
+  fit()
+  if (typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(() => fit())
+  const area = rootEl.value?.closest('.route-scroll')
+  if (area) {
+    observer.observe(area)
+    // the page wrapper grows/shrinks with what is rendered above the form
+    if (area.firstElementChild) observer.observe(area.firstElementChild)
+  }
+  window.addEventListener('resize', fit)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  window.removeEventListener('resize', fit)
+})
 
 const isEdit = computed(() => !!props.store.form?.id)
 
@@ -107,6 +147,7 @@ function onDelete() {
 </script>
 
 <template>
+  <div ref="rootEl" class="form-two-root" :style="fitStyle">
   <s-card class="dialog-card column no-wrap" flat :style="boxedStyle">
 
     <!-- ================= HEADER FIXO ================= -->
@@ -220,6 +261,7 @@ function onDelete() {
     </div>
 
   </s-card>
+  </div>
 </template>
 
 
@@ -248,8 +290,14 @@ function onDelete() {
   max-height: 100%;
 }
 
-/* 🔥 SCROLL CONTROLADO */
+/* 🔥 SCROLL CONTROLADO: the body (not the page) scrolls when the card is
+   fitted to the route area (see fit() above) */
 .scroll {
   overflow-y: auto;
+  min-height: 0;
+}
+
+.form-two-root {
+  min-width: 0;
 }
 </style>

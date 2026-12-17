@@ -40,6 +40,7 @@
     v-model="showForm"
     :store="store"
     :ignoreFields="ignoreFields"
+    :width="formWidth"
     @saved="onSaved"
     :schema="schema"
     @delete="onDelete"
@@ -88,6 +89,12 @@ const props = defineProps({
   ignoreFieldsFilter: {
     type: Array,
     default: () => [  'created_at', 'updated_at', 'created_by', 'updated_by'  ]
+  },
+
+  // width of the add/edit form modal (see FormModal): full width by default
+  formWidth: {
+    type: String,
+    default: '100%'
   },
 
   extraActions: {

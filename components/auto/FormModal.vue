@@ -11,7 +11,9 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   store: { type: Object, default: () => ({}) },
   schema: { type: Object, default: () => ({}) },
-  ignoreFields: { type: Array, default: () => [] }
+  ignoreFields: { type: Array, default: () => [] },
+  // card width: full width by default (capped to the viewport by s-modal-card); pass a fixed width to narrow it
+  width: { type: String, default: '100%' }
 })
 
 const emit = defineEmits([
@@ -87,7 +89,7 @@ function onSaved() {
 
 <template>
   <q-dialog v-model="open" persistent>
-    <s-modal-card :title="title" icon="edit_note" width="760px" footer-raw @close="close">
+    <s-modal-card :title="title" icon="edit_note" :width="width" footer-raw @close="close">
       <div
         v-if="!store?.fields?.length"
         class="flex flex-center q-pa-lg"
