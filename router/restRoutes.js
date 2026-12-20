@@ -8,6 +8,8 @@ import { branchRoutes } from '../pages/branch/branchRoute'
 import { permissionRoutes } from '../pages/permission/permissionRoute'
 import { fileRoutes } from '../pages/file/fileRoute'
 import { translationRoutes } from '../pages/translation/translationRoute'
+import { testefieldRoutes } from '../pages/testefield/testefieldRoute'
+import { menuManagerRoutes } from '../pages/menu_manager/menuManagerRoute'
 import { ruleRoutes } from '../pages/notifications/rule/ruleRoute'
 import { templateRoutes } from '../pages/notifications/template/templateRoute'
 import { preferenceRoutes } from '../pages/notifications/preference/preferenceRoute'
@@ -137,6 +139,8 @@ export let restRoutes = [
   ...permissionRoutes,
   ...fileRoutes,
   ...translationRoutes,
+  ...testefieldRoutes,
+  ...menuManagerRoutes,
   ...ruleRoutes,
   ...templateRoutes,
   ...preferenceRoutes,

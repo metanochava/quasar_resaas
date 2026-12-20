@@ -134,7 +134,7 @@ export default defineComponent({
 
     const computedMask = computed(() => {
       if (props.mask) return props.mask
-      if (props.type === "phone") return "(##) #####-####"
+      // phone numbers use s-phone (E.164); a mask here would change the typed number
       if (props.type === "date") return "####-##-##"
       return undefined
     })

@@ -17,6 +17,13 @@ import HighlightText from './../components/engine/HighlightText.vue'
 import RouteScroll from './../components/layout/RouteScroll.vue'
 import DynamicForm from './../components/forms/DynamicForm.vue'
 import InputComponent from './../components/engine/InputComponent.vue'
+import PhoneComponent from './../components/engine/PhoneComponent.vue'
+import JsonComponent from './../components/engine/JsonComponent.vue'
+import ArrayComponent from './../components/engine/ArrayComponent.vue'
+import RangeComponent from './../components/engine/RangeComponent.vue'
+import PercentageComponent from './../components/engine/PercentageComponent.vue'
+import MoneyComponent from './../components/engine/MoneyComponent.vue'
+import DurationComponent from './../components/engine/DurationComponent.vue'
 import DateComponent from './../components/engine/DateComponent.vue'
 import TimeComponent from './../components/engine/TimeComponent.vue'
 import DateTimeComponent from './../components/engine/DateTimeComponent.vue'
@@ -137,6 +144,14 @@ export default boot(({ app }) => {
   app.component('s-highlight', HighlightText)
 
   app.component('s-input', InputComponent)
+
+  app.component('s-phone', PhoneComponent)
+  app.component('s-json', JsonComponent)
+  app.component('s-array', ArrayComponent)
+  app.component('s-range', RangeComponent)
+  app.component('s-percentage', PercentageComponent)
+  app.component('s-money', MoneyComponent)
+  app.component('s-duration', DurationComponent)
 
   app.component('s-date', DateComponent)
 

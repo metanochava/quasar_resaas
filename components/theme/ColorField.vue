@@ -1,4 +1,7 @@
 <script setup>
+// error, error-message, required, validators, disable... reach the text box (s-input)
+defineOptions({ name: 's-color-field', inheritAttrs: false })
+
 const props = defineProps({
   modelValue: { type: String, default: null },
   label: { type: String, default: '' },
@@ -22,8 +25,9 @@ function apply(color) {
     </div>
 
     <s-input
+      v-bind="$attrs"
       :model-value="modelValue"
-      dense outlined clearable
+      clearable
       :label="label"
       class="col"
       @update:model-value="apply"
