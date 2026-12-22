@@ -1,50 +1,72 @@
 <template>
-  <div class="s-phone row no-wrap items-start q-col-gutter-x-sm" :class="attrs.class">
-    <s-select
-      v-model="dial"
-      :options="countryOptions"
-      emit-value
-      map-options
-      :label="tdc('Country')"
-      :dense="look.dense"
-      :outlined="look.outlined"
-      :filled="look.filled"
-      :standout="look.standout"
-      :borderless="look.borderless"
-      :disable="disable"
-      :style="{ minWidth: '150px', maxWidth: '190px' }"
-      class="s-phone__country"
-      data-test="phone-country"
-    />
-
-    <s-input
-      v-model="national"
-      type="tel"
-      autocomplete="tel-national"
-      :label="label ? tdc(label) : tdc('Phone number')"
-      :placeholder="placeholder"
-      :hint="hint"
-      :required="required"
-      :disable="disable"
-      :dense="look.dense"
-      :outlined="look.outlined"
-      :filled="look.filled"
-      :standout="look.standout"
-      :borderless="look.borderless"
-      :error="hasError"
-      :error-message="firstError"
-      :validators="validators"
-      class="s-phone__number col"
-      data-test="phone-number"
-    />
-  </div>
+  <!-- one input group: the country (flag + dial code) sits inside the field, before the number -->
+  <s-input
+    v-model="national"
+    type="tel"
+    autocomplete="tel-national"
+    :class="[attrs.class, 's-phone']"
+    :label="label ? tdc(label) : tdc('Phone number')"
+    :placeholder="placeholder"
+    :hint="hint"
+    :required="required"
+    :disable="disable"
+    :dense="look.dense"
+    :outlined="look.outlined"
+    :filled="look.filled"
+    :standout="look.standout"
+    :borderless="look.borderless"
+    :error="hasError"
+    :error-message="firstError"
+    :validators="validators"
+    data-test="phone-number"
+  >
+    <template #prepend>
+      <!-- the flag and the code: a button; a click opens the list of countries -->
+      <q-btn
+        flat dense no-caps
+        :disable="disable"
+        class="s-phone__country"
+        data-test="phone-country"
+        :label="selectedDialLabel"
+      >
+        <q-tooltip>{{ tdc('Choose the country') }}</q-tooltip>
+        <q-menu anchor="bottom left" self="top left" style="width: 300px">
+          <q-input
+            v-model="search"
+            dense outlined clearable
+            :placeholder="tdc('Search')"
+            class="q-ma-sm"
+            data-test="phone-country-search"
+          />
+          <q-list dense style="max-height: 320px" class="scroll">
+            <q-item
+              v-for="country in filteredCountries"
+              :key="country.dial + country.iso2"
+              v-close-popup
+              clickable
+              :active="country.dial === dial"
+              data-test="phone-country-option"
+              @click="dial = country.dial"
+            >
+              <q-item-section avatar class="phone-country-flag">{{ country.flag }}</q-item-section>
+              <q-item-section>{{ country.name }}</q-item-section>
+              <q-item-section side>+{{ country.dial }}</q-item-section>
+            </q-item>
+            <q-item v-if="!filteredCountries.length">
+              <q-item-section class="text-grey-7">{{ tdc('No results') }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+    </template>
+  </s-input>
 </template>
 
 <script>
 import { defineComponent, computed, ref, watch, useAttrs } from 'vue'
 import { useUserStore } from '../../stores/UserStore'
 import { fieldLook } from '../../utils/fieldLook'
-import { COUNTRIES, countryLabel } from '../../utils/countries'
+import { COUNTRIES, isoToFlag } from '../../utils/countries'
 import { normalizePhone, isValidE164, splitE164, DEFAULT_DIAL } from '../../utils/phone'
 import { tdc } from '../../services/translation'
 
@@ -79,7 +101,20 @@ export default defineComponent({
     const User = useUserStore()
     const look = computed(() => fieldLook(attrs, User.ps?.layout || {}))
 
-    const countryOptions = COUNTRIES.map(country => ({ label: countryLabel(country), value: country.dial }))
+    // the closed selector shows only the flag and the code; the list keeps the country names
+    // the list of countries in the menu: name or dial code matching the search text
+    const search = ref('')
+    const filteredCountries = computed(() => {
+      const text = String(search.value || '').trim().toLowerCase().replace(/^\+/, '')
+      return COUNTRIES
+        .map(country => ({ ...country, flag: isoToFlag(country.iso2) }))
+        .filter(country => !text || country.name.toLowerCase().includes(text) || country.dial.startsWith(text))
+    })
+
+    const selectedDialLabel = computed(() => {
+      const country = COUNTRIES.find(item => item.dial === dial.value)
+      return country ? `${isoToFlag(country.iso2)} +${country.dial}` : `+${dial.value}`
+    })
 
     const initial = splitE164(props.modelValue || '', props.defaultDial)
     const dial = ref(props.modelValue ? initial.dial : props.defaultDial)
@@ -120,7 +155,7 @@ export default defineComponent({
       return isInvalid.value ? tdc('Invalid phone number') : ''
     })
 
-    return { attrs, look, countryOptions, dial, national, hasError, firstError, tdc }
+    return { attrs, look, search, filteredCountries, selectedDialLabel, dial, national, hasError, firstError, tdc }
   }
 })
 </script>

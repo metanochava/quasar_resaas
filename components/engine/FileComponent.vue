@@ -7,7 +7,16 @@
 
     <div class="row items-center q-gutter-sm">
       <div v-for="item in previewItems" :key="item.key" class="s-file-preview-item">
-        <div class="s-file-preview-thumb" :style="radiusStyle">
+        <!-- a stored file: the shared preview of every kind; a click opens it full screen -->
+        <FilePreviewCard v-if="item.type==='stored'" :file="item.raw" thumb-height="160px" class="s-file-stored">
+          <template #actions>
+            <s-btn flat round dense size="sm" icon="delete" class="s-file-action" data-test="file-remove" @click.stop="removeAt(item.index)">
+              <s-tooltip>{{tdc("Remove")}}</s-tooltip>
+            </s-btn>
+          </template>
+        </FilePreviewCard>
+
+        <div v-else class="s-file-preview-thumb" :style="radiusStyle">
           <q-img v-if="item.type==='image'" :src="item.src" :alt="item.name" class="full-width full-height"/>
 
           <object
@@ -121,6 +130,8 @@ import {useUserStore} from "../../stores/UserStore.js"
 import {tdc} from "../../services/translation.js"
 import {resolvePreview} from "../../utils/filePreview.js"
 import CameraCaptureDialog from "./CameraCaptureDialog.vue"
+import FilePreviewCard from "./FilePreviewCard.vue"
+import {fileKind,fileUrl,fileName,fileExtension} from "../../utils/fileKind.js"
 
 const IMAGE_EXTENSIONS=/\.(png|jpe?g|gif|webp|bmp|heic|heif)\b/i
 const looksLikeImageAccept=accept=>!!accept&&(accept.includes("image/")||IMAGE_EXTENSIONS.test(accept))
@@ -173,6 +184,22 @@ export default defineComponent({
     const previewItems=computed(()=>{
       const values=Array.isArray(localValue.value)?localValue.value:(localValue.value?[localValue.value]:[])
       return values.map((value,index)=>{
+        // a stored file (from the API or a URL): its kind is read from the name or the mime type
+        if(value&&!(value instanceof File)){
+          const kind=fileKind(value)
+          if(kind==="none")return null
+          const name=fileName(value)
+          return{
+            type:kind==="image"||kind==="pdf"?kind:"stored",
+            kind,
+            src:fileUrl(value),
+            name,
+            extension:fileExtension(value).toUpperCase(),
+            raw:typeof value==="string"?{url:value}:value,
+            index,
+            key:value?.url||value||index
+          }
+        }
         const preview=resolvePreview(value)
         if(!preview)return null
         if(preview.isBlobUrl)blobUrls.add(preview.src)

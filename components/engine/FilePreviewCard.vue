@@ -18,17 +18,20 @@
         <iframe v-else-if="kind === 'pdf'" :src="`${url}#toolbar=0&navpanes=0&view=FitH`" class="file-preview__thumb-frame" :title="name" tabindex="-1" />
         <iframe v-else-if="kind === 'text'" :src="url" class="file-preview__thumb-frame" :title="name" tabindex="-1" />
         <video v-else-if="kind === 'video'" :src="url" muted preload="metadata" class="file-preview__thumb-image" />
-        <q-icon v-else :name="icon" size="72px" color="primary" />
+        <q-icon v-else :name="icon" :size="compact ? '24px' : '72px'" color="primary" />
         <div v-if="kind !== 'audio'" class="file-preview__thumb-overlay" />
       </div>
       <!-- audio: playable right here -->
       <audio v-if="kind === 'audio'" :src="url" controls class="full-width q-px-sm" @click.stop />
-      <q-separator />
-      <div class="q-pa-sm row items-center no-wrap q-gutter-x-xs">
-        <div class="col ellipsis text-caption">{{ name }}</div>
-        <slot name="actions" />
-        <q-icon name="open_in_full" color="primary" />
-      </div>
+      <!-- compact (a table cell): the preview only, no name and no expand icon -->
+      <template v-if="!compact">
+        <q-separator />
+        <div class="q-pa-sm row items-center no-wrap q-gutter-x-xs">
+          <div class="col ellipsis text-caption">{{ name }}</div>
+          <slot name="actions" />
+          <q-icon name="open_in_full" color="primary" />
+        </div>
+      </template>
       <s-tooltip>{{ tdc('Open the file') }}</s-tooltip>
     </s-card>
     <slot v-else name="empty" />
@@ -72,7 +75,9 @@ import ImageZoomViewer from './ImageZoomViewer.vue'
 const props = defineProps({
   // see utils/fileKind.js for the accepted shapes
   file: { type: Object, default: null },
-  thumbHeight: { type: String, default: '260px' }
+  thumbHeight: { type: String, default: '260px' },
+  // a compact preview: no name row and no expand icon (fits a table row)
+  compact: { type: Boolean, default: false }
 })
 
 const url = computed(() => fileUrl(props.file))

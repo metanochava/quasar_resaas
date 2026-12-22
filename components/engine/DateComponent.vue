@@ -29,7 +29,7 @@
             <div class="row items-center justify-end q-pa-sm">
               <s-btn
                 v-close-popup
-                label="OK"
+                :label="tdc('OK')"
                 color="primary"
                 flat
               />

@@ -40,7 +40,7 @@
               <s-btn
                 flat
                 color="primary"
-                label="OK"
+                :label="tdc('OK')"
                 @click="applyDateTime"
                 v-close-popup
               />

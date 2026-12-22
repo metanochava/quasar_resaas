@@ -10,6 +10,15 @@ import { useUserStore } from '../../stores/UserStore'
 import { DEFAULT_UI, DEFAULT_PAGINATION, DEFAULT_PDF } from '../../utils/schema'
 import { statusColor, statusValue, stateLabel, isToggleState, isStatusField } from '../../utils/status'
 import { ds, isDateLike } from '../../services/data'
+import { isHexColor, isE164 } from '../../utils/cellValue'
+import { isJsonValue, isHtmlValue } from '../../utils/cellKinds'
+import { isFileValue } from '../../utils/cellFiles'
+import { isReferenceValue } from '../../utils/cellRefs'
+import ColorCell from './ColorCell.vue'
+import PhoneCell from './PhoneCell.vue'
+import JsonCell from './JsonCell.vue'
+import EditorCell from './EditorCell.vue'
+import FileCell from './FileCell.vue'
 
 
 const User =useUserStore()
@@ -287,7 +296,7 @@ const canPdfList = computed(() => Boolean(
   schemaPdf.value.enabled && schemaPdf.value.list && schemaUi.value.show_pdf_list && can(schemaPdf.value.list_permission)
 ))
 const hasTopMenu = computed(() =>
-  Boolean((canCreate.value && props.config?.routes?.add) || canPdfList.value || schemaUi.value.show_columns || topActions.value.length || objectsInMenu.value || refreshInMenu.value)
+  Boolean(canPdfList.value || schemaUi.value.show_columns || topActions.value.length || objectsInMenu.value || refreshInMenu.value)
 )
 
 const topActions = computed(() =>
@@ -775,13 +784,33 @@ function filteredItems(row, field) {
         <div class="col-12 row items-center no-wrap q-gutter-x-xs">
 
           <!-- NEW: the add page when the model has one, else the dialog -->
+          <!-- with a route: a group of native buttons; the main one opens the page, the icon one opens the dialog -->
+          <q-btn-group v-if="canCreate && props.config?.routes?.add" unelevated data-test="auto-table-add-group">
+            <q-btn
+              color="primary" icon="add" no-caps
+              data-test="auto-table-add"
+              :to="{ name: props.config.routes.add }"
+            >
+              <!-- the text hides on small screens (gt-xs): the icon and the tooltip remain -->
+              <span class="gt-xs q-ml-xs">{{ tdc('New') }}</span>
+              <q-tooltip>{{ tdc('Add a new record') }}</q-tooltip>
+            </q-btn>
+            <q-btn
+              color="primary" icon="open_in_new"
+              data-test="auto-table-add-dialog"
+              @click="emit('create')"
+            >
+              <q-tooltip>{{ tdc('Add in a dialog') }}</q-tooltip>
+            </q-btn>
+          </q-btn-group>
+
+          <!-- without a route: one button that opens the dialog -->
           <s-btn
-            v-if="canCreate"
+            v-else-if="canCreate"
             color="primary" unelevated icon="add"
             :label="tdc('New')"
             data-test="auto-table-add"
-            v-bind="props.config?.routes?.add ? { to: { name: props.config.routes.add } } : {}"
-            @click="!props.config?.routes?.add && emit('create')"
+            @click="emit('create')"
           >
             <s-tooltip>{{ tdc('Add a new record') }}</s-tooltip>
           </s-btn>
@@ -817,16 +846,6 @@ function filteredItems(row, field) {
             <s-tooltip>{{ tdc('More actions') }}</s-tooltip>
             <q-menu>
               <q-list dense style="min-width: 220px">
-
-                <q-item
-                  v-if="canCreate && props.config?.routes?.add"
-                  v-close-popup clickable
-                  data-test="auto-table-add-dialog"
-                  @click="emit('create')"
-                >
-                  <q-item-section avatar><q-icon name="open_in_new" color="secondary" /></q-item-section>
-                  <q-item-section>{{ tdc('Add in a dialog') }}</q-item-section>
-                </q-item>
 
                 <q-item v-if="canPdfList" v-close-popup clickable data-test="auto-table-pdf-list" @click="emit('pdf_list')">
                   <q-item-section avatar><q-icon name="picture_as_pdf" color="red-7" /></q-item-section>
@@ -1609,6 +1628,29 @@ function filteredItems(row, field) {
 
         </template>
 
+        <!-- COLOUR (#hex): swatch + code, click to change -->
+        <template v-else-if="isHexColor(props.value)">
+          <ColorCell
+            :value="props.value"
+            :can-edit="can(permissions.change) && !lockedReason(props.row, props.col.name)"
+            @change="v => emit('inline-patch', { id: props.row.id, field: props.col.name, value: v })"
+          />
+        </template>
+
+        <!-- PHONE (E.164): flag + number, click to change with the country -->
+        <template v-else-if="isE164(props.value)">
+          <PhoneCell
+            :value="props.value"
+            :can-edit="can(permissions.change) && !lockedReason(props.row, props.col.name)"
+            @change="v => emit('inline-patch', { id: props.row.id, field: props.col.name, value: v })"
+          />
+        </template>
+
+        <!-- FILE: the shared preview (every kind), click to open it -->
+        <template v-else-if="isFileValue(props.value)">
+          <FileCell :value="props.value" />
+        </template>
+
         <!-- STATUS -->
         <template v-else-if="statusItem(props.row, props.col.name)">
           <q-badge
@@ -1904,6 +1946,29 @@ function filteredItems(row, field) {
 
 
         <!-- DEFAULT -->
+
+        <!-- REFERENCE ({id, value, label}): its label, never raw JSON -->
+        <template v-else-if="isReferenceValue(props.value)">
+          <span data-test="cell-reference">{{ props.value.label }}</span>
+        </template>
+
+        <!-- JSON: a preview, click to edit in the JSON editor -->
+        <template v-else-if="isJsonValue(props.value)">
+          <JsonCell
+            :value="props.value"
+            :can-edit="can(permissions.change) && !lockedReason(props.row, props.col.name)"
+            @change="v => emit('inline-patch', { id: props.row.id, field: props.col.name, value: v })"
+          />
+        </template>
+
+        <!-- RICH TEXT (HTML): its text, click to edit in the editor -->
+        <template v-else-if="isHtmlValue(props.value)">
+          <EditorCell
+            :value="props.value"
+            :can-edit="can(permissions.change) && !lockedReason(props.row, props.col.name)"
+            @change="v => emit('inline-patch', { id: props.row.id, field: props.col.name, value: v })"
+          />
+        </template>
 
         <template v-else>
 

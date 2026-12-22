@@ -2,9 +2,9 @@
   <s-input
     v-bind="$attrs"
     :model-value="modelValue"
-    :label="label"
+    :label="label ? tdc(label) : ''"
     :placeholder="placeholder || '[D ]HH:MM[:SS]'"
-    :hint="hint || tdc('Format: [days] HH:MM[:SS[.ffffff]]')"
+    :hint="hint ? tdc(hint) : tdc('Format: [days] HH:MM[:SS[.ffffff]]')"
     :validators="[validDuration, ...validators]"
     class="s-duration"
     @update:model-value="v => emit('update:modelValue', v)"

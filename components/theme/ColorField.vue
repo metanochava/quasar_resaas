@@ -15,31 +15,34 @@ function apply(color) {
 </script>
 
 <template>
-  <div class="color-field row items-center no-wrap q-gutter-sm">
-    <div class="color-field-swatch cursor-pointer" :style="modelValue ? { backgroundColor: modelValue, backgroundImage: 'none' } : {}">
-      <q-icon v-if="!modelValue" name="colorize" size="16px" class="text-grey-6" />
+  <!-- the swatch sits inside the input (prepend), so the field reads as one input group -->
+  <s-input
+    v-bind="$attrs"
+    :model-value="modelValue"
+    clearable
+    :label="label"
+    class="color-field"
+    data-test="color-field"
+    @update:model-value="apply"
+  >
+    <template #prepend>
+      <div class="color-field-swatch cursor-pointer" :style="modelValue ? { backgroundColor: modelValue, backgroundImage: 'none' } : {}">
+        <q-icon v-if="!modelValue" name="colorize" size="14px" class="text-grey-6" />
 
-      <q-popup-proxy transition-show="scale" transition-hide="scale">
-        <q-color :model-value="modelValue || '#1976D2'" format-model="hex" @update:model-value="apply" />
-      </q-popup-proxy>
-    </div>
-
-    <s-input
-      v-bind="$attrs"
-      :model-value="modelValue"
-      clearable
-      :label="label"
-      class="col"
-      @update:model-value="apply"
-    />
-  </div>
+        <q-popup-proxy transition-show="scale" transition-hide="scale">
+          <q-color :model-value="modelValue || '#1976D2'" format-model="hex" @update:model-value="apply" />
+        </q-popup-proxy>
+      </div>
+    </template>
+  </s-input>
 </template>
 
 <style scoped>
 .color-field-swatch {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  margin: 0 8px 0 0;
   border: 1px solid rgba(128, 128, 128, .35);
   flex-shrink: 0;
   display: flex;
