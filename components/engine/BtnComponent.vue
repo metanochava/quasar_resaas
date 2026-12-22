@@ -12,7 +12,7 @@
     :class="[
       attrs.class,
       animation.hover_effect ? 'hover-' + hoverStyle : '',
-      buttonAnimation === 'pulse' ? 'btn-anim-pulse' : ''
+      ['pulse', 'bounce', 'scale'].includes(buttonAnimation) ? 'btn-anim-' + buttonAnimation : ''
     ]"
   >
 
@@ -137,14 +137,53 @@ export default defineComponent({
 
 <style scoped>
 
-/* example animation */
+/* Subtle press feedback: no endless loop, follows the theme speed
+   (--anim-speed, set by applyAnimation) and respects reduced motion. */
 .btn-anim-pulse {
-  animation: pulse 1.2s infinite;
+  transition: transform var(--anim-speed, 0.35s) ease, box-shadow var(--anim-speed, 0.35s) ease;
 }
 
-@keyframes pulse {
+.btn-anim-pulse:active {
+  transform: scale(0.97);
+}
+
+/* Scale: grows slightly on hover, presses in on click. */
+.btn-anim-scale {
+  transition: transform var(--anim-speed, 0.35s) ease, box-shadow var(--anim-speed, 0.35s) ease;
+}
+
+.btn-anim-scale:hover {
+  transform: scale(1.03);
+}
+
+.btn-anim-scale:active {
+  transform: scale(0.97);
+}
+
+/* Bounce: one short spring on click, not a loop. */
+.btn-anim-bounce:active {
+  animation: btn-bounce var(--anim-speed, 0.35s) ease;
+}
+
+@keyframes btn-bounce {
   0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+  40% { transform: scale(0.92); }
+  70% { transform: scale(1.04); }
   100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-anim-pulse,
+  .btn-anim-pulse:active,
+  .btn-anim-scale,
+  .btn-anim-scale:hover,
+  .btn-anim-scale:active {
+    transition: none;
+    transform: none;
+  }
+
+  .btn-anim-bounce:active {
+    animation: none;
+  }
 }
 </style>

@@ -69,6 +69,11 @@ html:has(body.body--dark) {
   transform: scale(1.05);
 }
 
+.hover-glow:hover{
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--q-primary, #1976d2) 35%, transparent);
+  transition: box-shadow .2s;
+}
+
 
 /* PAGE TRANSITIONS */
 
