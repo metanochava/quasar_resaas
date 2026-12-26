@@ -20,6 +20,7 @@ import { entity_type_mobile_tabRoutes } from '../pages/entity_type_mobile_tab/en
 import { entity_mobile_tabRoutes } from '../pages/entity_mobile_tab/entity_mobile_tabRoute'
 import { printerRoutes } from '../pages/printer/printerRoute'
 import { delivery_attemptRoutes } from '../pages/notifications/delivery_attempt/delivery_attemptRoute'
+import { queueRoutes } from '../pages/queues/queueRoutes'
 import { tdc } from '../services/translation'
 
 
@@ -149,5 +150,6 @@ export let restRoutes = [
   ...settingsRoutes,
   ...outboxRoutes,
   ...delivery_attemptRoutes,
+  ...queueRoutes,
 ]
 

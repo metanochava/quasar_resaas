@@ -10,12 +10,25 @@ import WidgetEmpty from './WidgetEmpty.vue'
 import WidgetError from './WidgetError.vue'
 import WidgetFilters from './WidgetFilters.vue'
 
+// `widget` gives the card its title and size. `tabs` (DashboardRenderer): the
+// widgets sharing the card, itself included; one is shown at a time.
 const props = defineProps({
   widget: { type: Object, required: true },
+  tabs: { type: Array, default: () => [] },
 })
 
 const Dashboard = useDashboardStore()
 const router = useRouter()
+
+// a tab whose data says `hidden` is a service this Entity does not have
+const shownTabs = computed(() =>
+  props.tabs.filter((w) => !Dashboard.getWidgetData(w.name)?.data?.hidden)
+)
+const tab = ref(props.widget.name)
+const current = computed(() =>
+  shownTabs.value.find((w) => w.name === tab.value) || shownTabs.value[0] || props.widget
+)
+const tabCount = (w) => Dashboard.getWidgetData(w.name)?.data?.pagination?.count || 0
 
 const colClasses = computed(() => {
   const cols = props.widget.cols || {}
@@ -26,9 +39,9 @@ const colClasses = computed(() => {
   return classes.length ? classes.join(' ') : 'col-12 col-md-6'
 })
 
-const loading = computed(() => Dashboard.isWidgetLoading(props.widget.name))
-const error = computed(() => Dashboard.getWidgetError(props.widget.name))
-const response = computed(() => Dashboard.getWidgetData(props.widget.name))
+const loading = computed(() => Dashboard.isWidgetLoading(current.value.name))
+const error = computed(() => Dashboard.getWidgetError(current.value.name))
+const response = computed(() => Dashboard.getWidgetData(current.value.name))
 const data = computed(() => response.value?.data ?? null)
 
 const isEmpty = computed(() => {
@@ -42,10 +55,10 @@ const isEmpty = computed(() => {
   return false
 })
 
-const component = computed(() => resolveWidgetComponent(props.widget.type))
+const component = computed(() => resolveWidgetComponent(current.value.type))
 
 function reload() {
-  Dashboard.reloadWidget(props.widget.name)
+  Dashboard.reloadWidget(current.value.name)
 }
 
 const fullscreen = ref(false)
@@ -81,10 +94,10 @@ function dblclickAction(action) {
 
 onBeforeUnmount(() => clearTimeout(clickTimer))
 
-const hasPrimaryAction = computed(() => !!props.widget.primary_action)
+const hasPrimaryAction = computed(() => !!current.value.primary_action)
 
 function onPrimaryAction() {
-  if (hasPrimaryAction.value) runAction(props.widget.primary_action)
+  if (hasPrimaryAction.value) runAction(current.value.primary_action)
 }
 </script>
 
@@ -101,14 +114,14 @@ function onPrimaryAction() {
             <div class="text-subtitle2 text-weight-medium">{{ tdc(widget.label) }}</div>
             <div v-if="widget.subtitle" class="text-caption text-grey-6">{{ tdc(widget.subtitle) }}</div>
           </div>
-          <q-icon v-if="widget.tooltip" name="info" size="16px" color="grey-6">
-            <s-tooltip>{{ tdc(widget.tooltip) }}</s-tooltip>
+          <q-icon v-if="current.tooltip" name="info" size="16px" color="grey-6">
+            <s-tooltip>{{ tdc(current.tooltip) }}</s-tooltip>
           </q-icon>
         </div>
 
         <div class="row items-center no-wrap">
           <s-btn
-            v-for="action in widget.actions || []" :key="action.name"
+            v-for="action in current.actions || []" :key="action.name"
             flat round size="md"
             :color="action.color || 'primary'"
             :icon="action.icon || 'more_horiz'"
@@ -125,14 +138,29 @@ function onPrimaryAction() {
       </q-card-section>
 
       <q-card-section>
-        <WidgetFilters :widget="widget" />
+        <q-tabs
+          v-if="shownTabs.length > 1"
+          :model-value="current.name"
+          dense no-caps inline-label outside-arrows mobile-arrows align="left"
+          active-color="primary" indicator-color="primary" class="q-mb-sm"
+          @update:model-value="tab = $event"
+        >
+          <q-tab
+            v-for="w in shownTabs" :key="w.name" :name="w.name"
+            :label="tdc(w.tab_label || w.label)" :data-test="`widget-tab-${w.name}`"
+          >
+            <q-badge v-if="tabCount(w)" rounded color="primary" class="q-ml-xs">{{ tabCount(w) }}</q-badge>
+          </q-tab>
+        </q-tabs>
+
+        <WidgetFilters :key="current.name" :widget="current" />
 
         <WidgetLoading v-if="loading && !data" />
 
         <WidgetError v-else-if="error" :error="error" @retry="reload" />
 
         <template v-else-if="!component">
-          <WidgetEmpty :label="`Unsupported widget type: ${widget.type}`" />
+          <WidgetEmpty :label="`Unsupported widget type: ${current.type}`" />
         </template>
 
         <WidgetEmpty v-else-if="isEmpty" />
@@ -140,7 +168,8 @@ function onPrimaryAction() {
         <component
           :is="component"
           v-else
-          :widget="widget"
+          :key="current.name"
+          :widget="current"
           :data="data"
           :loading="loading"
         />
@@ -148,11 +177,11 @@ function onPrimaryAction() {
     </s-card>
 
     <q-dialog v-model="fullscreen" maximized>
-      <s-modal-card :title="tdc(widget.label)" icon="dashboard" fullscreen>
+      <s-modal-card :title="tdc(current.label)" icon="dashboard" fullscreen>
         <component
           v-if="component && !isEmpty"
           :is="component"
-          :widget="widget"
+          :widget="current"
           :data="data"
           :loading="loading"
         />

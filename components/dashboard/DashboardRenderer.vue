@@ -30,6 +30,19 @@ const gutterClass = computed(() => {
   return `q-col-gutter-${gap}`
 })
 
+// A widget with `tab_of: <host name>` is drawn as another tab of the host's
+// card, not as a card of its own. Without the host (the user may not see it)
+// the first of its tabs takes its place.
+const cards = computed(() => {
+  const byHost = new Map()
+  for (const widget of sortedWidgets.value) {
+    const host = widget.tab_of || widget.name
+    if (!byHost.has(host)) byHost.set(host, [])
+    byHost.get(host)[widget.tab_of ? 'push' : 'unshift'](widget)
+  }
+  return [...byHost.values()].map((tabs) => ({ widget: tabs[0], tabs }))
+})
+
 const sortedWidgets = computed(() =>
   [...(Dashboard.dashboard?.widgets || [])].sort(
     (a, b) => (a.order ?? 999) - (b.order ?? 999)
@@ -115,8 +128,8 @@ onUnmounted(() => Dashboard.reset())
 
       <div v-if="sortedWidgets.length" class="row" :class="gutterClass">
         <WidgetContainer
-          v-for="widget in sortedWidgets" :key="widget.name"
-          :widget="widget"
+          v-for="card in cards" :key="card.widget.name"
+          :widget="card.widget" :tabs="card.tabs"
         />
       </div>
 

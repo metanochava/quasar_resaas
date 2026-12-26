@@ -28,6 +28,16 @@ export const authRoutes = [
       { path: '', component: () => import('../pages/print/PrintVerifyPage.vue'), name: 'printVerify' },
     ],
   },
+  // queues (django_resaas.queues): a ticket's QR code and the waiting-room
+  // screen - public, no session, the random token is the only key
+  {
+    path: '/q/ticket/:token',
+    component: () => import('../layouts/AuthLayout.vue'),
+    children: [
+      { path: '', component: () => import('../pages/queues/QueueTicketPage.vue'), name: 'queueTicket' },
+    ],
+  },
+  { path: '/q/display/:token', component: () => import('../pages/queues/QueueDisplayPage.vue'), name: 'queueDisplay' },
   {
     path: '/auth/',
     component: () => import('../layouts/AuthLayout.vue'),

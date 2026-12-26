@@ -9,6 +9,7 @@ const resolve = vi.fn()
 vi.mock('../../services/dashboardActions', () => ({ resolveDashboardAction: (...args) => resolve(...args) }))
 
 import WidgetContainer from './WidgetContainer.vue'
+import { useDashboardStore } from '../../stores/DashboardStore'
 
 // a plain button standing in for s-btn: same click / dblclick events
 const stubs = {
@@ -65,5 +66,44 @@ describe('WidgetContainer - header action with dblclick_action', () => {
     vi.advanceTimersByTime(300)
 
     expect(ran()).toEqual(['patients'])
+  })
+})
+
+describe('WidgetContainer - tabs sharing one card', () => {
+  const queue = { name: 'treatment', type: 'stat', label: 'Reception Queue', tab_label: 'Treatment Queue', actions: [list] }
+  const exams = { name: 'exams', type: 'stat', label: 'Exam Queue', tab_label: 'Exams', tab_of: 'treatment', actions: [] }
+  const pharmacy = { name: 'pharmacy', type: 'stat', label: 'Pharmacy Queue', tab_label: 'Pharmacy', tab_of: 'treatment', actions: [] }
+
+  const mountTabs = (tabs) => mount(WidgetContainer, {
+    props: { widget: tabs[0], tabs },
+    global: { plugins: [[Quasar, {}]], stubs },
+  })
+  const names = (w) => w.findAll('[data-test^="widget-tab-"]').map((t) => t.attributes('data-test').replace('widget-tab-', ''))
+
+  it('opens on the host widget and switches the actions with the tab', async () => {
+    const w = mountTabs([queue, exams])
+    expect(names(w)).toEqual(['treatment', 'exams'])
+    expect(w.find('[data-test="widget-action-patients"]').exists()).toBe(true)
+
+    await w.find('[data-test="widget-tab-exams"]').trigger('click')
+
+    expect(w.find('[data-test="widget-action-patients"]').exists()).toBe(false)
+    expect(w.text()).toContain('Reception Queue')
+  })
+
+  it('leaves out a tab whose data is hidden, and shows how many wait in the others', async () => {
+    const w = mountTabs([queue, exams, pharmacy])
+    useDashboardStore().widgets = {
+      pharmacy: { data: { hidden: true, rows: [] } },
+      exams: { data: { rows: [], pagination: { count: 3 } } },
+    }
+    await w.vm.$nextTick()
+
+    expect(names(w)).toEqual(['treatment', 'exams'])
+    expect(w.find('[data-test="widget-tab-exams"]').text()).toContain('3')
+  })
+
+  it('a widget alone has no tabs', () => {
+    expect(names(mountTabs([queue]))).toEqual([])
   })
 })
